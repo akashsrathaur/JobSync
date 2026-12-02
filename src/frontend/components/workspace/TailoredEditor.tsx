@@ -63,7 +63,14 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
   const handleCopyPlainText = async () => {
     const textLines: string[] = [
       resume.contactInfo.fullName,
-      `${resume.contactInfo.email} | ${resume.contactInfo.phone} | ${resume.contactInfo.location || ''}`,
+      [
+        resume.contactInfo.email,
+        resume.contactInfo.phone,
+        resume.contactInfo.location,
+        resume.contactInfo.linkedinUrl,
+        resume.contactInfo.githubUrl,
+        resume.contactInfo.portfolioUrl,
+      ].filter(Boolean).join(' | '),
       '\nSUMMARY',
       resume.professionalSummary,
       '\nSKILLS',
@@ -74,12 +81,16 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
       ),
       '\nPROJECTS',
       ...resume.projects.map(
-        (project) => `${project.title}${project.technologies.length ? ` - ${project.technologies.join(', ')}` : ''}\n` + project.bullets.map((bullet) => `• ${bullet}`).join('\n')
+        (project) => `${project.title}${project.role ? ` - ${project.role}` : ''}${project.technologies.length ? ` - ${project.technologies.join(', ')}` : ''}${project.link ? ` - ${project.link}` : ''}\n` + project.bullets.map((bullet) => `• ${bullet}`).join('\n')
       ),
       '\nEDUCATION',
       ...resume.education.map((edu) => `${edu.degree} - ${edu.institution} (${edu.graduationYear})`),
       '\nCERTIFICATIONS',
       ...(resume.certifications || []).map((certification) => `${certification.name} - ${certification.issuer}${certification.year ? ` (${certification.year})` : ''}`),
+      ...(resume.additionalSections ?? []).flatMap((section) => [
+        `\n${section.title.toUpperCase()}`,
+        ...section.items.map((item) => `• ${item}`),
+      ]),
     ];
 
     setActionError(null);
@@ -176,12 +187,20 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
             }
             className="w-full text-base font-bold text-stone-900 bg-transparent border-b border-transparent hover:border-stone-300 focus:border-stone-800 focus:outline-none"
           />
-          <div className="flex flex-wrap gap-2 text-sm text-stone-600">
-            <span>{resume.contactInfo.email}</span>
-            <span>•</span>
-            <span>{resume.contactInfo.phone}</span>
-            <span>•</span>
-            <span>{resume.contactInfo.location}</span>
+          <div className="flex flex-wrap gap-x-2 text-sm text-stone-600">
+            {[
+              resume.contactInfo.email,
+              resume.contactInfo.phone,
+              resume.contactInfo.location,
+              resume.contactInfo.linkedinUrl,
+              resume.contactInfo.githubUrl,
+              resume.contactInfo.portfolioUrl,
+            ].filter(Boolean).map((value, index) => (
+              <React.Fragment key={`${value}-${index}`}>
+                {index > 0 && <span aria-hidden="true">•</span>}
+                <span className="break-all">{value}</span>
+              </React.Fragment>
+            ))}
           </div>
         </div>
 
@@ -269,6 +288,11 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
                 {project.technologies.length > 0 && (
                   <p className="mt-1 text-sm text-stone-600">{project.technologies.join(', ')}</p>
                 )}
+                {(project.role || project.link) && (
+                  <p className="mt-1 text-sm text-stone-600">
+                    {[project.role, project.link].filter(Boolean).join(' · ')}
+                  </p>
+                )}
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-700">
                   {project.bullets.map((bullet, bulletIndex) => <li key={bulletIndex}>{bullet}</li>)}
                 </ul>
@@ -311,6 +335,17 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
             </ul>
           </div>
         )}
+
+        {resume.additionalSections?.map((section, index) => (
+          <div key={`${section.title}-${index}`} className="space-y-2">
+            <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">
+              {section.title}
+            </h4>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-stone-700">
+              {section.items.map((item, itemIndex) => <li key={itemIndex}>{item}</li>)}
+            </ul>
+          </div>
+        ))}
       </div>
     </div>
   );

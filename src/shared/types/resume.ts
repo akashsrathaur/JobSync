@@ -39,6 +39,11 @@ export interface CertificationItem {
   year?: string;
 }
 
+export interface AdditionalResumeSection {
+  title: string;
+  items: string[];
+}
+
 export interface TailoredResume {
   contactInfo: {
     fullName: string;
@@ -55,6 +60,7 @@ export interface TailoredResume {
   projects: ProjectItem[];
   education: EducationItem[];
   certifications?: CertificationItem[];
+  additionalSections?: AdditionalResumeSection[];
 }
 
 export interface RawExtractedResume {

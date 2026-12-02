@@ -49,6 +49,7 @@ export async function generateAtsFriendlyPdf(
     resume.contactInfo.location,
     resume.contactInfo.linkedinUrl,
     resume.contactInfo.githubUrl,
+    resume.contactInfo.portfolioUrl,
   ].filter(Boolean);
   doc.text(contactParts.join('  |  '), margin, currentY);
   currentY += 15;
@@ -164,6 +165,13 @@ export async function generateAtsFriendlyPdf(
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9.5);
       doc.setTextColor(40, 40, 40);
+      const projectDetails = [proj.role, proj.link].filter(Boolean).join(' | ');
+      if (projectDetails) {
+        const splitDetails = doc.splitTextToSize(projectDetails, pageWidth - margin * 2);
+        checkPageBreak(splitDetails.length * lineHeight);
+        doc.text(splitDetails, margin, currentY);
+        currentY += splitDetails.length * lineHeight;
+      }
       for (const bullet of proj.bullets) {
         const bulletText = `•  ${bullet}`;
         const splitBullet = doc.splitTextToSize(bulletText, pageWidth - margin * 2);
@@ -196,6 +204,36 @@ export async function generateAtsFriendlyPdf(
       doc.setTextColor(60, 60, 60);
       doc.text(edu.institution + (edu.scoreOrGpa ? ` | GPA/Score: ${edu.scoreOrGpa}` : ''), margin, currentY);
       currentY += 16;
+    }
+  }
+
+  if (resume.certifications?.length) {
+    renderSectionHeader('Certifications');
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(40, 40, 40);
+    for (const certification of resume.certifications) {
+      const line = [certification.name, certification.issuer, certification.year]
+        .filter(Boolean)
+        .join(' | ');
+      const splitLine = doc.splitTextToSize(line, pageWidth - margin * 2);
+      checkPageBreak(splitLine.length * lineHeight + 2);
+      doc.text(splitLine, margin, currentY);
+      currentY += splitLine.length * lineHeight + 2;
+    }
+  }
+
+  for (const section of resume.additionalSections ?? []) {
+    if (!section.title.trim() || section.items.length === 0) continue;
+    renderSectionHeader(section.title);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(40, 40, 40);
+    for (const item of section.items) {
+      const splitItem = doc.splitTextToSize(`•  ${item}`, pageWidth - margin * 2);
+      checkPageBreak(splitItem.length * lineHeight + 2);
+      doc.text(splitItem, margin, currentY);
+      currentY += splitItem.length * lineHeight + 2;
     }
   }
 
@@ -237,6 +275,7 @@ export async function generateAtsFriendlyDocx(resume: TailoredResume): Promise<B
     resume.contactInfo.location,
     resume.contactInfo.linkedinUrl,
     resume.contactInfo.githubUrl,
+    resume.contactInfo.portfolioUrl,
   ].filter(Boolean);
 
   paragraphs.push(
@@ -324,6 +363,11 @@ export async function generateAtsFriendlyDocx(resume: TailoredResume): Promise<B
         })
       );
 
+      const projectDetails = [proj.role, proj.link].filter(Boolean).join(' | ');
+      if (projectDetails) {
+        paragraphs.push(new Paragraph({ text: projectDetails, spacing: { after: 50 } }));
+      }
+
       for (const bullet of proj.bullets) {
         paragraphs.push(
           new Paragraph({
@@ -347,6 +391,35 @@ export async function generateAtsFriendlyDocx(resume: TailoredResume): Promise<B
             new TextRun({ text: `\t${edu.graduationYear}`, italics: true }),
           ],
           spacing: { before: 100, after: 80 },
+        })
+      );
+    }
+  }
+
+  if (resume.certifications?.length) {
+    addSectionHeading('Certifications');
+    for (const certification of resume.certifications) {
+      paragraphs.push(
+        new Paragraph({
+          text: [certification.name, certification.issuer, certification.year]
+            .filter(Boolean)
+            .join(' | '),
+          bullet: { level: 0 },
+          spacing: { after: 60 },
+        })
+      );
+    }
+  }
+
+  for (const section of resume.additionalSections ?? []) {
+    if (!section.title.trim() || section.items.length === 0) continue;
+    addSectionHeading(section.title);
+    for (const item of section.items) {
+      paragraphs.push(
+        new Paragraph({
+          text: item,
+          bullet: { level: 0 },
+          spacing: { after: 60 },
         })
       );
     }
