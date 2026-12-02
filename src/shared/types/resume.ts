@@ -22,6 +22,7 @@ export interface ProjectItem {
 export interface EducationItem {
   id: string;
   institution: string;
+  location?: string;
   degree: string;
   fieldOfStudy?: string;
   graduationYear: string;

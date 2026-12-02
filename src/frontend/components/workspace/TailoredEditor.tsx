@@ -73,23 +73,28 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
       ].filter(Boolean).join(' | '),
       '\nSUMMARY',
       resume.professionalSummary,
-      '\nSKILLS',
-      resume.skills.map((s) => `${s.category}: ${s.skills.join(', ')}`).join('\n'),
-      '\nEXPERIENCE',
+      '\nEDUCATION',
+      ...resume.education.map((edu) =>
+        `${edu.institution}${edu.location ? ` | ${edu.location}` : ''}\n${edu.degree}${edu.fieldOfStudy ? ` in ${edu.fieldOfStudy}` : ''} (${edu.graduationYear})`
+      ),
+      '\nTECHNICAL SKILLS',
+      resume.skills.map((skill) => `${skill.category}: ${skill.skills.join(', ')}`).join('\n'),
+      '\nEXPERIENCE & LEADERSHIP',
       ...resume.experience.map(
-        (exp) => `${exp.role} - ${exp.company} (${exp.startDate} - ${exp.endDate})\n` + exp.bullets.map((b) => `• ${b}`).join('\n')
+        (exp) => `${exp.role} — ${exp.company} (${exp.startDate} - ${exp.endDate})\n` + exp.bullets.map((b) => `• ${b}`).join('\n')
       ),
       '\nPROJECTS',
       ...resume.projects.map(
         (project) => `${project.title}${project.role ? ` - ${project.role}` : ''}${project.technologies.length ? ` - ${project.technologies.join(', ')}` : ''}${project.link ? ` - ${project.link}` : ''}\n` + project.bullets.map((bullet) => `• ${bullet}`).join('\n')
       ),
-      '\nEDUCATION',
-      ...resume.education.map((edu) => `${edu.degree} - ${edu.institution} (${edu.graduationYear})`),
-      '\nCERTIFICATIONS',
+      '\nCERTIFICATIONS & EXTRACURRICULARS',
       ...(resume.certifications || []).map((certification) => `${certification.name} - ${certification.issuer}${certification.year ? ` (${certification.year})` : ''}`),
       ...(resume.additionalSections ?? []).flatMap((section) => [
-        `\n${section.title.toUpperCase()}`,
-        ...section.items.map((item) => `• ${item}`),
+        ...section.items.map((item) => (
+          section.title.toLowerCase() === 'certifications & extracurriculars'
+            ? `• ${item}`
+            : `• ${section.title}: ${item}`
+        )),
       ]),
     ];
 
@@ -172,9 +177,9 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
       </div>
 
       {/* Live Resume Canvas */}
-      <div className="space-y-5 rounded-md border border-stone-200 bg-stone-50/70 p-4 text-sm sm:p-5">
+      <div className="space-y-4 rounded-md border border-stone-200 bg-white p-5 text-sm sm:p-7">
         {/* Contact Info Header */}
-        <div className="space-y-1 border-b border-stone-200 pb-3">
+        <div className="space-y-1 border-b border-stone-200 pb-3 text-center">
           <input
             type="text"
             value={resume.contactInfo.fullName}
@@ -185,9 +190,9 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
                 contactInfo: { ...resume.contactInfo, fullName: e.target.value },
               })
             }
-            className="w-full text-base font-bold text-stone-900 bg-transparent border-b border-transparent hover:border-stone-300 focus:border-stone-800 focus:outline-none"
+            className="w-full bg-transparent text-center text-base font-bold text-stone-900 focus:outline-none"
           />
-          <div className="flex flex-wrap gap-x-2 text-sm text-stone-600">
+          <div className="flex flex-wrap justify-center gap-x-2 text-xs text-stone-600">
             {[
               resume.contactInfo.email,
               resume.contactInfo.phone,
@@ -204,10 +209,10 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
           </div>
         </div>
 
-        {/* Professional Summary */}
+        {/* Summary */}
         <div className="space-y-1.5">
           <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">
-            Professional Summary
+            Summary
           </h4>
           <textarea
             rows={3}
@@ -220,80 +225,92 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
           />
         </div>
 
+        <div className="space-y-2">
+          <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">
+            Education
+          </h4>
+          {resume.education.map((edu, edIdx) => (
+            <div key={edu.id || edIdx} className="space-y-0.5 text-sm">
+              <div className="flex flex-wrap justify-between gap-x-3">
+                <span className="font-semibold text-stone-900">{edu.institution}</span>
+                {edu.location && <span className="text-stone-500">{edu.location}</span>}
+              </div>
+              <div className="flex flex-wrap justify-between gap-x-3 text-stone-600">
+                <span>{edu.degree}{edu.fieldOfStudy ? ` in ${edu.fieldOfStudy}` : ''}</span>
+                <span>{edu.graduationYear}</span>
+              </div>
+              {edu.scoreOrGpa && <p className="text-stone-500">{edu.scoreOrGpa}</p>}
+            </div>
+          ))}
+        </div>
+
         {/* Technical Skills */}
         <div className="space-y-2">
           <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">
             Technical Skills
           </h4>
           {resume.skills.map((skillGroup, sIdx) => (
-            <div key={sIdx} className="space-y-1">
-              <span className="text-sm font-semibold text-stone-800">
-                {skillGroup.category}:
-              </span>
-              <div className="flex flex-wrap gap-1">
-                {skillGroup.skills.map((skill, kIdx) => (
-                  <span
-                    key={kIdx}
-                    className="px-2 py-0.5 bg-white border border-stone-200 rounded text-[11px] font-mono text-stone-700"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
+            <div key={sIdx} className="text-sm leading-snug text-stone-700">
+              <span className="font-semibold text-stone-900">{skillGroup.category}: </span>
+              <span>{skillGroup.skills.join(', ')}</span>
             </div>
           ))}
         </div>
 
-        {/* Work Experience with Editable Bullets */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">
-            Work Experience
+            Experience &amp; Leadership
           </h4>
           {resume.experience.map((exp: WorkExperienceItem, eIdx: number) => (
-            <div key={exp.id || eIdx} className="space-y-2 rounded border border-stone-200 bg-white p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-stone-900">{exp.role}</span>
-              <span className="text-sm text-stone-500">
-                  {exp.startDate} – {exp.endDate}
-                </span>
+            <div key={exp.id || eIdx} className="space-y-1">
+              <div className="flex flex-wrap justify-between gap-x-3 text-sm">
+                <span className="font-bold text-stone-900">{exp.role} — {exp.company}</span>
+                <span className="text-stone-500">{exp.startDate} – {exp.endDate}</span>
               </div>
-              <div className="text-sm text-stone-600">
-                {exp.company} {exp.location ? `| ${exp.location}` : ''}
-              </div>
-
-              <div className="space-y-1.5 pt-1">
+              {exp.location && <p className="text-xs text-stone-500">{exp.location}</p>}
+              <ul className="list-disc space-y-0.5 pl-5 text-sm leading-snug text-stone-700">
                 {exp.bullets.map((bullet, bIdx) => (
-                  <div key={bIdx} className="flex gap-2 items-start">
-                    <span className="text-stone-400 mt-1">•</span>
+                  <li key={bIdx}>
                     <textarea
                       rows={2}
                       value={bullet}
                       aria-label={`Experience bullet ${bIdx + 1} for ${exp.role}`}
                       onChange={(e) => updateExperienceBullet(eIdx, bIdx, e.target.value)}
-                      className="w-full rounded border border-stone-200 bg-stone-50 p-2 text-base leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-700"
+                      className="w-full resize-y border-0 bg-transparent p-0 text-sm leading-snug focus:outline-none focus:ring-1 focus:ring-brand-teal"
                     />
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           ))}
         </div>
 
         {resume.projects.length > 0 && (
           <div className="space-y-2">
-            <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">Projects</h4>
+            <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">
+              Projects
+            </h4>
             {resume.projects.map((project, index) => (
-              <div key={project.id || index} className="rounded border border-stone-200 bg-white p-3">
-                <p className="font-semibold text-stone-900">{project.title}</p>
-                {project.technologies.length > 0 && (
-                  <p className="mt-1 text-sm text-stone-600">{project.technologies.join(', ')}</p>
-                )}
-                {(project.role || project.link) && (
-                  <p className="mt-1 text-sm text-stone-600">
-                    {[project.role, project.link].filter(Boolean).join(' · ')}
+              <div key={project.id || index} className="space-y-1">
+                <div className="flex flex-wrap justify-between gap-x-3 text-sm">
+                  <p className="font-semibold text-stone-900">
+                    {project.title}{project.role ? ` — ${project.role}` : ''}
+                    {project.technologies.length > 0 ? ` | ${project.technologies.join(', ')}` : ''}
                   </p>
-                )}
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-700">
+                  {project.link && /^https?:\/\//i.test(project.link) ? (
+                    <a
+                      href={project.link}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-stone-700 underline underline-offset-2"
+                    >
+                      {project.link.toLowerCase().includes('github') ? 'GitHub' : project.link}
+                    </a>
+                  ) : project.link ? (
+                    <span className="text-stone-700">{project.link}</span>
+                  ) : null}
+                </div>
+                <ul className="list-disc space-y-0.5 pl-5 text-sm leading-snug text-stone-700">
                   {project.bullets.map((bullet, bulletIndex) => <li key={bulletIndex}>{bullet}</li>)}
                 </ul>
               </div>
@@ -301,51 +318,31 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
           </div>
         )}
 
-        {/* Education */}
-        <div className="space-y-2">
-          <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">
-            Education
-          </h4>
-          {resume.education.map((edu, edIdx) => (
-            <div key={edu.id || edIdx} className="flex flex-wrap justify-between gap-2 text-sm">
-              <div>
-                <span className="font-semibold text-stone-900">{edu.degree}</span>
-                <span className="mt-0.5 block text-stone-500">
-                  {edu.institution} {edu.scoreOrGpa ? `| GPA: ${edu.scoreOrGpa}` : ''}
-                </span>
-              </div>
-              <span className="text-stone-500">
-                {edu.graduationYear}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        {(resume.certifications?.length ?? 0) > 0 && (
+        {(resume.certifications?.length ?? 0) > 0 || (resume.additionalSections?.length ?? 0) > 0 ? (
           <div className="space-y-2">
-            <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">Certifications</h4>
-            <ul className="space-y-1 text-sm text-stone-700">
+            <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">
+              Certifications &amp; Extracurriculars
+            </h4>
+            <ul className="list-disc space-y-0.5 pl-5 text-sm leading-snug text-stone-700">
               {resume.certifications?.map((certification, index) => (
                 <li key={`${certification.name}-${index}`}>
-                  <span className="font-medium">{certification.name}</span>
-                  {certification.issuer && ` · ${certification.issuer}`}
-                  {certification.year && ` · ${certification.year}`}
+                  {certification.name}
+                  {certification.issuer && ` — ${certification.issuer}`}
+                  {certification.year && ` | ${certification.year}`}
                 </li>
               ))}
+              {resume.additionalSections?.flatMap((section, sectionIndex) =>
+                section.items.map((item, itemIndex) => (
+                  <li key={`${sectionIndex}-${itemIndex}`}>
+                    {section.title.toLowerCase() === 'certifications & extracurriculars'
+                      ? item
+                      : `${section.title}: ${item}`}
+                  </li>
+                ))
+              )}
             </ul>
           </div>
-        )}
-
-        {resume.additionalSections?.map((section, index) => (
-          <div key={`${section.title}-${index}`} className="space-y-2">
-            <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">
-              {section.title}
-            </h4>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-stone-700">
-              {section.items.map((item, itemIndex) => <li key={itemIndex}>{item}</li>)}
-            </ul>
-          </div>
-        ))}
+        ) : null}
       </div>
     </div>
   );

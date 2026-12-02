@@ -127,6 +127,7 @@ const TAILORING_RESPONSE_SCHEMA: Schema = objectSchema({
     education: arraySchema(objectSchema({
       id: stringSchema,
       institution: stringSchema,
+      location: stringSchema,
       degree: stringSchema,
       fieldOfStudy: stringSchema,
       graduationYear: stringSchema,

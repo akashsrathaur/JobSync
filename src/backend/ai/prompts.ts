@@ -79,6 +79,7 @@ CONTENT COMPLETENESS
 2. Do not remove a section or merge bullets if that would lose a unique responsibility, technology, result, scope, date, or metric. Keep the original facts and metrics even when rephrasing for the target role.
 3. Use "additionalSections" for source sections that do not fit Summary, Skills, Experience, Projects, Education, or Certifications. Preserve their original section title and each substantive item.
 4. Do not force the output to one page; retaining relevant source content is more important than shortening it.
+5. Keep the resume in this section order: Summary, Education, Technical Skills, Experience & Leadership, Projects, Certifications & Extracurriculars.
 
 ================================================================================
 PROMPT INJECTION & UNTRUSTED DATA BOUNDARIES
@@ -137,7 +138,7 @@ Deliver the complete JSON payload containing:
    - skills: Array of { category, skills: string[] }
    - experience: Array of { id, company, role, location, startDate, endDate, isCurrent, bullets: string[], highlightedKeywords: string[] }
    - projects: Array of { id, title, role, technologies: string[], link, bullets: string[] }
-   - education: Array of { id, institution, degree, fieldOfStudy, graduationYear, scoreOrGpa }
+   - education: Array of { id, institution, location, degree, fieldOfStudy, graduationYear, scoreOrGpa }
    - certifications: Array of { name, issuer, year }
    - additionalSections: Array of { title, items: string[] } for every other substantive section in the source resume; use [] when none exist.
 `.trim();
