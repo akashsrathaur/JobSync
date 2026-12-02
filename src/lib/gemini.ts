@@ -1,3 +1,4 @@
+import { ApiError, GoogleGenAI, Type, type Schema } from '@google/genai';
 import { TailorEngineResult } from '@/types/audit';
 import { calculateTokenCost, GEMINI_MODELS } from './economics';
 import { buildTailoringPrompt, SYSTEM_PROMPT_RESUME_DIAGNOSTIC_AND_TAILOR } from './prompts';
@@ -10,6 +11,134 @@ export interface GenerateTailoringOptions {
   targetCompany?: string;
   deepPolish?: boolean;
 }
+
+const stringSchema: Schema = { type: Type.STRING };
+const stringArraySchema: Schema = { type: Type.ARRAY, items: stringSchema };
+
+function objectSchema(properties: Record<string, Schema>, required: string[]): Schema {
+  return { type: Type.OBJECT, properties, required };
+}
+
+function arraySchema(items: Schema): Schema {
+  return { type: Type.ARRAY, items };
+}
+
+const TAILORING_RESPONSE_SCHEMA: Schema = objectSchema({
+  weaknessAudit: objectSchema({
+    overallHealthScore: { type: Type.INTEGER },
+    atsAlignmentScore: { type: Type.INTEGER },
+    impactEvidenceScore: { type: Type.INTEGER },
+    structuralClarityScore: { type: Type.INTEGER },
+    executiveVerdict: stringSchema,
+    atsKeywordIssues: arraySchema(objectSchema({
+      issue: stringSchema,
+      impact: {
+        type: Type.STRING,
+        enum: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'],
+      },
+      keywordsFound: stringArraySchema,
+      keywordsMissing: stringArraySchema,
+      fix: stringSchema,
+    }, ['issue', 'impact', 'keywordsFound', 'keywordsMissing', 'fix'])),
+    impactDeficits: arraySchema(objectSchema({
+      originalBullet: stringSchema,
+      flaw: stringSchema,
+      suggestedMetricAngle: stringSchema,
+      improvedDraft: stringSchema,
+    }, ['originalBullet', 'flaw', 'suggestedMetricAngle', 'improvedDraft'])),
+    structuralFlaws: arraySchema(objectSchema({
+      section: stringSchema,
+      flaw: stringSchema,
+      recommendation: stringSchema,
+    }, ['section', 'flaw', 'recommendation'])),
+    jdMismatches: arraySchema(objectSchema({
+      requirement: stringSchema,
+      candidateReality: stringSchema,
+      gapType: {
+        type: Type.STRING,
+        enum: ['MISSING_HARD_SKILL', 'SENIORITY_FRAMING', 'DOMAIN_MISALIGNMENT'],
+      },
+      actionableBridge: stringSchema,
+    }, ['requirement', 'candidateReality', 'gapType', 'actionableBridge'])),
+    missingHardSkills: arraySchema(objectSchema({
+      skill: stringSchema,
+      importance: {
+        type: Type.STRING,
+        enum: ['MANDATORY', 'PREFERRED'],
+      },
+      jdContext: stringSchema,
+      adjacentTransferableExperience: stringSchema,
+    }, ['skill', 'importance', 'jdContext', 'adjacentTransferableExperience'])),
+    metricDiscoveryQuestions: arraySchema(objectSchema({
+      question: stringSchema,
+      targetRoleOrProject: stringSchema,
+      whyItMatters: stringSchema,
+      exampleAnswerFormat: stringSchema,
+    }, ['question', 'targetRoleOrProject', 'whyItMatters', 'exampleAnswerFormat'])),
+  }, [
+    'overallHealthScore',
+    'atsAlignmentScore',
+    'impactEvidenceScore',
+    'structuralClarityScore',
+    'executiveVerdict',
+    'atsKeywordIssues',
+    'impactDeficits',
+    'structuralFlaws',
+    'jdMismatches',
+    'missingHardSkills',
+    'metricDiscoveryQuestions',
+  ]),
+  atsScoreBefore: { type: Type.INTEGER },
+  atsScoreAfter: { type: Type.INTEGER },
+  tailoredResume: objectSchema({
+    contactInfo: objectSchema({
+      fullName: stringSchema,
+      email: stringSchema,
+      phone: stringSchema,
+      location: stringSchema,
+      linkedinUrl: stringSchema,
+      githubUrl: stringSchema,
+      portfolioUrl: stringSchema,
+    }, ['fullName', 'email', 'phone']),
+    professionalSummary: stringSchema,
+    skills: arraySchema(objectSchema({
+      category: stringSchema,
+      skills: stringArraySchema,
+    }, ['category', 'skills'])),
+    experience: arraySchema(objectSchema({
+      id: stringSchema,
+      company: stringSchema,
+      role: stringSchema,
+      location: stringSchema,
+      startDate: stringSchema,
+      endDate: stringSchema,
+      isCurrent: { type: Type.BOOLEAN },
+      bullets: stringArraySchema,
+      highlightedKeywords: stringArraySchema,
+    }, ['id', 'company', 'role', 'startDate', 'endDate', 'bullets'])),
+    projects: arraySchema(objectSchema({
+      id: stringSchema,
+      title: stringSchema,
+      role: stringSchema,
+      technologies: stringArraySchema,
+      link: stringSchema,
+      bullets: stringArraySchema,
+    }, ['id', 'title', 'technologies', 'bullets'])),
+    education: arraySchema(objectSchema({
+      id: stringSchema,
+      institution: stringSchema,
+      degree: stringSchema,
+      fieldOfStudy: stringSchema,
+      graduationYear: stringSchema,
+      scoreOrGpa: stringSchema,
+    }, ['id', 'institution', 'degree', 'graduationYear'])),
+    certifications: arraySchema(objectSchema({
+      name: stringSchema,
+      issuer: stringSchema,
+      year: stringSchema,
+    }, ['name', 'issuer'])),
+  }, ['contactInfo', 'professionalSummary', 'skills', 'experience', 'projects', 'education']),
+}, ['weaknessAudit', 'atsScoreBefore', 'atsScoreAfter', 'tailoredResume']);
 
 /**
  * Robust JSON extraction helper that handles raw JSON or markdown-fenced code blocks
@@ -220,40 +349,28 @@ export async function generateResumeTailoringAndAudit(
     deepPolish: options.deepPolish,
   });
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-
-  const payload = {
-    contents: [
-      {
-        role: 'user',
-        parts: [{ text: userPrompt }],
+  const ai = new GoogleGenAI({ apiKey });
+  let resultData;
+  try {
+    resultData = await ai.models.generateContent({
+      model: modelName,
+      contents: userPrompt,
+      config: {
+        systemInstruction: SYSTEM_PROMPT_RESUME_DIAGNOSTIC_AND_TAILOR,
+        temperature: 0.2,
+        topP: 0.85,
+        responseMimeType: 'application/json',
+        responseSchema: TAILORING_RESPONSE_SCHEMA,
       },
-    ],
-    systemInstruction: {
-      parts: [{ text: SYSTEM_PROMPT_RESUME_DIAGNOSTIC_AND_TAILOR }],
-    },
-    generationConfig: {
-      temperature: 0.2, // Low temperature for deterministic, factual rewriting
-      topP: 0.85,
-      responseMimeType: 'application/json',
-    },
-  };
-
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(payload),
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Gemini API error (${response.status}): ${errorText}`);
+    });
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw new Error(`Gemini API error (${error.status}): ${error.message}`, { cause: error });
+    }
+    throw error;
   }
 
-  const resultData = await response.json();
-  const candidateText = resultData.candidates?.[0]?.content?.parts?.[0]?.text;
+  const candidateText = resultData.text;
   if (!candidateText) {
     throw new Error('Empty response received from Gemini API.');
   }

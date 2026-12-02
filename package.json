@@ -14,7 +14,7 @@
     "economics": "tsx src/lib/economics.ts"
   },
   "dependencies": {
-    "@google/genai": "^1.0.0",
+    "@google/genai": "^1.52.0",
     "@prisma/client": "^5.22.0",
     "clsx": "^2.1.1",
     "docx": "^8.5.0",
