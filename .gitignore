@@ -5,6 +5,7 @@
 
 # Next.js build
 /.next/
+/.next-dev/
 /out/
 
 # Environment files
@@ -32,3 +33,5 @@ yarn-error.log*
 # Typescript
 *.tsbuildinfo
 next-env.d.ts
+.vercel
+.env*

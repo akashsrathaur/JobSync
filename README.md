@@ -1,6 +1,8 @@
-# JobSync: Truthful ATS & Resume Diagnostic Engine (India Production Architecture)
+# JobSync: Resume Match & Tailoring (Private Testing)
 
-An end-to-end, production-ready web application built in India that lets users upload a resume (PDF/DOCX) and paste a Job Description (JD), diagnoses concrete weaknesses and ATS/skill gaps in the current resume, and generates a truthful, tailored resume—**without generic "AI buzzword" phrasing, robotic tone, or fabricated experience**.
+JobSync lets users upload a resume and job description, review keyword gaps, tailor a draft, and export it as PDF or Word. The current app uses a shared demo identity and is intended for local development and private, protected testing only; it is not ready for public production.
+
+For complete setup and deployment steps, see the [from-scratch deployment guide](docs/deployment-guide.md) and its [PDF version](docs/JobSync-Deployment-Guide.pdf).
 
 ---
 
