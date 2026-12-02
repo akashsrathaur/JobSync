@@ -1,6 +1,6 @@
-import { getCurrentUserSession } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
-import { ApiResponse } from '@/types/api';
+import { getCurrentUserSession } from '@/backend/auth/session';
+import { prisma } from '@/backend/database/prisma';
+import { ApiResponse } from '@/shared/types/api';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';

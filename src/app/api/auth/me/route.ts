@@ -1,5 +1,5 @@
-import { createSessionToken, getCurrentUserSession, SESSION_COOKIE_NAME } from '@/lib/auth';
-import { ApiResponse, UserSession } from '@/types/api';
+import { createSessionToken, getCurrentUserSession, SESSION_COOKIE_NAME } from '@/backend/auth/session';
+import { ApiResponse, UserSession } from '@/shared/types/api';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';

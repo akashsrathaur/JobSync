@@ -1,6 +1,6 @@
-import { generateResumeTailoringAndAudit } from '@/lib/gemini';
-import { ApiResponse } from '@/types/api';
-import { ResumeWeaknessAudit } from '@/types/audit';
+import { generateResumeTailoringAndAudit } from '@/backend/ai/gemini';
+import { ApiResponse } from '@/shared/types/api';
+import { ResumeWeaknessAudit } from '@/shared/types/audit';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';

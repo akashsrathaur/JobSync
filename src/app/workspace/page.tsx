@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ResumeUploader } from '@/components/ResumeUploader';
-import { WeaknessAuditCard } from '@/components/WeaknessAuditCard';
-import { TailoredEditor } from '@/components/TailoredEditor';
-import { ResumeWeaknessAudit, TailorEngineResult } from '@/types/audit';
-import { TailoredResume } from '@/types/resume';
+import { ResumeUploader } from '@/frontend/components/workspace/ResumeUploader';
+import { WeaknessAuditCard } from '@/frontend/components/workspace/WeaknessAuditCard';
+import { TailoredEditor } from '@/frontend/components/workspace/TailoredEditor';
+import { ResumeWeaknessAudit, TailorEngineResult } from '@/shared/types/audit';
+import { TailoredResume } from '@/shared/types/resume';
 
 export default function WorkspacePage() {
   const [resumeText, setResumeText] = useState<string>('');

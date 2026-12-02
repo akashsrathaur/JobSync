@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ResumeWeaknessAudit } from '@/types/audit';
-import { ScoreBadge } from './ScoreBadge';
+import { ResumeWeaknessAudit } from '@/shared/types/audit';
+import { ScoreBadge } from '../shared/ScoreBadge';
 
 interface WeaknessAuditCardProps {
   audit: ResumeWeaknessAudit | null;

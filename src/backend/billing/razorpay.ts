@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import Razorpay from 'razorpay';
-import { PlanId, RazorpayOrderResponse } from '@/types/billing';
-import { PLANS } from './economics';
+import { PlanId, RazorpayOrderResponse } from '@/shared/types/billing';
+import { PLANS } from '@/shared/economics';
 
 /**
  * Razorpay Client Singleton

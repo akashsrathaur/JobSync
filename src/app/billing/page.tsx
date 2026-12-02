@@ -2,9 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { UserSession } from '@/types/api';
-import { PLANS } from '@/lib/economics';
-import { RazorpayCheckout } from '@/components/RazorpayCheckout';
+import { UserSession } from '@/shared/types/api';
+import { PLANS } from '@/shared/economics';
+import { RazorpayCheckout } from '@/frontend/components/billing/RazorpayCheckout';
 
 export default function BillingPage() {
   const [session, setSession] = useState<UserSession | null>(null);

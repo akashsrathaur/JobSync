@@ -1,4 +1,4 @@
-import { PlanConfig, PlanEconomicsBreakdown, PlanId } from '@/types/billing';
+import { PlanConfig, PlanEconomicsBreakdown, PlanId } from './types/billing';
 
 /**
  * India SaaS Unit Economics Math Engine
@@ -262,7 +262,7 @@ export function getAllTierEconomics() {
   };
 }
 
-// Standalone execution for testing: `npm run economics` or `tsx src/lib/economics.ts`
+// Standalone execution for testing: `npm run economics` or `tsx src/shared/economics.ts`
 if (typeof require !== 'undefined' && require.main === module) {
   console.log('========================================================================');
   console.log(' JOBSYNC: INDIA SAAS UNIT ECONOMICS MATH & MARGIN ANALYSIS (2026)');

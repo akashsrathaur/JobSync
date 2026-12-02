@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { UserSession } from '@/types/api';
+import { UserSession } from '@/shared/types/api';
 
 export default function AccountPage() {
   const [session, setSession] = useState<UserSession | null>(null);

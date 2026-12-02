@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import { UserSession } from '@/types/api';
+import { UserSession } from '@/shared/types/api';
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();

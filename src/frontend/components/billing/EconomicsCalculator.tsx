@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { DEFAULT_USD_TO_INR, calculateTierEconomics, GEMINI_MODELS } from '@/lib/economics';
-import { PlanId } from '@/types/billing';
+import { DEFAULT_USD_TO_INR, calculateTierEconomics, GEMINI_MODELS } from '@/shared/economics';
+import { PlanId } from '@/shared/types/billing';
 
 export const EconomicsCalculator: React.FC = () => {
   const [selectedTier, setSelectedTier] = useState<PlanId>('starter_monthly');

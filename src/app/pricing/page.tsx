@@ -1,7 +1,7 @@
 import React from 'react';
-import { EconomicsCalculator } from '@/components/EconomicsCalculator';
-import { RazorpayCheckout } from '@/components/RazorpayCheckout';
-import { PLANS } from '@/lib/economics';
+import { EconomicsCalculator } from '@/frontend/components/billing/EconomicsCalculator';
+import { RazorpayCheckout } from '@/frontend/components/billing/RazorpayCheckout';
+import { PLANS } from '@/shared/economics';
 
 export default function PricingPage() {
   return (

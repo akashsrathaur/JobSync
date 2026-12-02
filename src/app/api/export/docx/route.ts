@@ -1,5 +1,5 @@
-import { generateAtsFriendlyDocx } from '@/lib/exporter';
-import { TailoredResume } from '@/types/resume';
+import { generateAtsFriendlyDocx } from '@/backend/documents/exporter';
+import { TailoredResume } from '@/shared/types/resume';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';

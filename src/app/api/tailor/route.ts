@@ -1,9 +1,9 @@
-import { assertUserOwnsResource, getCurrentUserSession } from '@/lib/auth';
-import { generateResumeTailoringAndAudit } from '@/lib/gemini';
-import { redactPiiFromLogs } from '@/lib/pii';
-import { prisma } from '@/lib/prisma';
-import { checkRateLimit } from '@/lib/security';
-import { ApiResponse, TailorRequestPayload, TailorResponseData } from '@/types/api';
+import { assertUserOwnsResource, getCurrentUserSession } from '@/backend/auth/session';
+import { generateResumeTailoringAndAudit } from '@/backend/ai/gemini';
+import { redactPiiFromLogs } from '@/backend/privacy/pii';
+import { prisma } from '@/backend/database/prisma';
+import { checkRateLimit } from '@/backend/security/controls';
+import { ApiResponse, TailorRequestPayload, TailorResponseData } from '@/shared/types/api';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';

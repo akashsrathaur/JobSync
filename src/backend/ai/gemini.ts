@@ -1,8 +1,8 @@
 import { ApiError, GoogleGenAI, Type, type Schema } from '@google/genai';
-import { TailorEngineResult } from '@/types/audit';
-import { calculateTokenCost, GEMINI_MODELS } from './economics';
+import { TailorEngineResult } from '@/shared/types/audit';
+import { calculateTokenCost, GEMINI_MODELS } from '@/shared/economics';
 import { buildTailoringPrompt, SYSTEM_PROMPT_RESUME_DIAGNOSTIC_AND_TAILOR } from './prompts';
-import { wrapWithUntrustedBoundaries } from './security';
+import { wrapWithUntrustedBoundaries } from '../security/controls';
 
 export interface GenerateTailoringOptions {
   resumeText: string;
@@ -390,8 +390,8 @@ export async function generateResumeTailoringAndAudit(
   );
 
   return {
-    weaknessAudit: parsed.weaknessAudit as import('@/types/audit').ResumeWeaknessAudit,
-    tailoredResume: parsed.tailoredResume as import('@/types/resume').TailoredResume,
+    weaknessAudit: parsed.weaknessAudit as import('@/shared/types/audit').ResumeWeaknessAudit,
+    tailoredResume: parsed.tailoredResume as import('@/shared/types/resume').TailoredResume,
     atsScoreBefore: Number(parsed.atsScoreBefore) || 45,
     atsScoreAfter: Number(parsed.atsScoreAfter) || 78,
     telemetry: {

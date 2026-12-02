@@ -1,9 +1,9 @@
-import { assertUserOwnsResource, getCurrentUserSession } from '@/lib/auth';
-import { parseUploadedResumeFile } from '@/lib/parser';
-import { redactPiiFromLogs } from '@/lib/pii';
-import { prisma } from '@/lib/prisma';
-import { checkRateLimit } from '@/lib/security';
-import { ApiResponse, IngestResponseData } from '@/types/api';
+import { assertUserOwnsResource, getCurrentUserSession } from '@/backend/auth/session';
+import { parseUploadedResumeFile } from '@/backend/resumes/parser';
+import { redactPiiFromLogs } from '@/backend/privacy/pii';
+import { prisma } from '@/backend/database/prisma';
+import { checkRateLimit } from '@/backend/security/controls';
+import { ApiResponse, IngestResponseData } from '@/shared/types/api';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';

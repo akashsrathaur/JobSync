@@ -1,7 +1,7 @@
-import { prisma } from '@/lib/prisma';
-import { verifyRazorpayWebhookSignature } from '@/lib/razorpay';
-import { PLANS } from '@/lib/economics';
-import { PlanId } from '@/types/billing';
+import { prisma } from '@/backend/database/prisma';
+import { verifyRazorpayWebhookSignature } from '@/backend/billing/razorpay';
+import { PLANS } from '@/shared/economics';
+import { PlanId } from '@/shared/types/billing';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';

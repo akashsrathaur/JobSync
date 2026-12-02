@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { PlanId } from '@/types/billing';
+import { PlanId } from '@/shared/types/billing';
 
 interface RazorpayCheckoutProps {
   planId: PlanId;

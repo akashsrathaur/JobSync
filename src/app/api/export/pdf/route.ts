@@ -1,6 +1,6 @@
-import { getCurrentUserSession } from '@/lib/auth';
-import { generateAtsFriendlyPdf } from '@/lib/exporter';
-import { TailoredResume } from '@/types/resume';
+import { getCurrentUserSession } from '@/backend/auth/session';
+import { generateAtsFriendlyPdf } from '@/backend/documents/exporter';
+import { TailoredResume } from '@/shared/types/resume';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';

@@ -1,8 +1,8 @@
-import { UserSession } from '@/types/api';
+import { UserSession } from '@/shared/types/api';
 import jwt from 'jsonwebtoken';
 import { cookies } from 'next/headers';
 import { NextRequest } from 'next/server';
-import { prisma } from './prisma';
+import { prisma } from '../database/prisma';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'jobsync_super_secret_jwt_key_must_be_32_chars_minimum';
 export const SESSION_COOKIE_NAME = process.env.SESSION_COOKIE_NAME || 'jobsync_session';

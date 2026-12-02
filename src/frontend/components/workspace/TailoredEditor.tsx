@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { TailoredResume, WorkExperienceItem } from '@/types/resume';
+import { TailoredResume, WorkExperienceItem } from '@/shared/types/resume';
 
 interface TailoredEditorProps {
   initialResume: TailoredResume | null;

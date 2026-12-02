@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
+import { Navbar } from '@/frontend/components/layout/Navbar';
+import { Footer } from '@/frontend/components/layout/Footer';
 
 export const metadata: Metadata = {
   title: 'JobSync India | Truthful Resume Diagnostics & ATS Tailoring Engine',

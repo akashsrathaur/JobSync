@@ -11,7 +11,7 @@
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
     "docs:deployment-pdf": "node scripts/generate-deployment-guide.mjs",
-    "economics": "tsx src/lib/economics.ts"
+    "economics": "tsx src/shared/economics.ts"
   },
   "dependencies": {
     "@google/genai": "^1.52.0",

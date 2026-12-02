@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import React from 'react';
-import { EconomicsCalculator } from '@/components/EconomicsCalculator';
-import { ScoreBadge } from '@/components/ScoreBadge';
-import { PLANS } from '@/lib/economics';
-import { RazorpayCheckout } from '@/components/RazorpayCheckout';
+import { EconomicsCalculator } from '@/frontend/components/billing/EconomicsCalculator';
+import { ScoreBadge } from '@/frontend/components/shared/ScoreBadge';
+import { PLANS } from '@/shared/economics';
+import { RazorpayCheckout } from '@/frontend/components/billing/RazorpayCheckout';
 
 export default function HomePage() {
   return (

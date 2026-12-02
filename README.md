@@ -107,23 +107,34 @@ JobSync/
 ├── prisma/
 │   └── schema.prisma                 # PostgreSQL schema with audit & idempotency
 ├── src/
-│   ├── app/
-│   │   ├── layout.tsx                # Editorial layout with security headers
-│   │   ├── page.tsx                  # Landing page with before/after comparison
-│   │   ├── workspace/page.tsx        # 3-panel diagnostic & live resume builder
-│   │   ├── pricing/page.tsx          # India INR plans & economics breakdown
-│   │   ├── billing/page.tsx          # Subscription overview & Razorpay checkout
-│   │   ├── account/page.tsx          # Usage ledger & 1-click permanent data purge
-│   │   └── api/
-│   │       ├── ingest/route.ts       # Magic-byte file validator & PII-scrubbed parser
-│   │       ├── tailor/route.ts       # Structured Gemini engine & quota enforcement
-│   │       ├── export/pdf/route.ts   # ATS single-column PDF generator
-│   │       ├── export/docx/route.ts  # ATS-clean DOCX generator
-│   │       ├── razorpay/create-order/route.ts # Server-side order creation
-│   │       ├── razorpay/webhook/route.ts # Constant-time HMAC & idempotency
-│   │       └── user/delete-data/route.ts # Permanent DPDP privacy purge
-│   ├── components/                   # UI components (Editorial & high-contrast)
-│   ├── lib/                          # Core engines (Gemini, Parser, Razorpay, Auth)
-│   └── types/                        # Strict TypeScript schemas
+│   ├── app/                          # Next.js pages and required API route entrypoints
+│   │   ├── api/                      # HTTP handlers; delegate business logic to backend/
+│   │   ├── workspace/page.tsx
+│   │   ├── pricing/page.tsx
+│   │   ├── billing/page.tsx
+│   │   └── account/page.tsx
+│   ├── frontend/
+│   │   └── components/
+│   │       ├── billing/              # Pricing and checkout UI
+│   │       ├── layout/               # Navbar and footer
+│   │       ├── shared/               # Reusable presentation components
+│   │       └── workspace/            # Resume tailoring UI
+│   ├── backend/
+│   │   ├── ai/                       # Gemini client and prompts
+│   │   ├── auth/                     # Session handling
+│   │   ├── billing/                  # Razorpay integration
+│   │   ├── database/                 # Prisma client
+│   │   ├── documents/                # PDF and DOCX export
+│   │   ├── privacy/                  # PII handling
+│   │   ├── resumes/                  # File parsing
+│   │   └── security/                 # Rate limits and input controls
+│   ├── shared/
+│   │   ├── types/                    # API, resume, audit, and billing contracts
+│   │   └── economics.ts              # Shared pricing and AI cost calculations
+│   └── middleware.ts                 # Request security headers
+├── prisma/
+│   └── schema.prisma                 # Database schema (Prisma convention)
 └── package.json
 ```
+
+`src/app/api` stays in place because Next.js discovers HTTP endpoints from that directory. Database schema and migrations stay under the root `prisma/` directory; backend database access is isolated in `src/backend/database/`.

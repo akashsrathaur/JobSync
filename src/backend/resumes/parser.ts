@@ -1,5 +1,5 @@
-import { RawExtractedResume } from '@/types/resume';
-import { extractBasicContactHints } from './pii';
+import { RawExtractedResume } from '@/shared/types/resume';
+import { extractBasicContactHints } from '../privacy/pii';
 
 export const MAX_UPLOAD_SIZE = 5 * 1024 * 1024; // 5 MB
 export const MAX_EXTRACTED_CHARACTERS = 40_000; // Safeguard against gigantic text dumps

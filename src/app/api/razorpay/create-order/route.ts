@@ -1,7 +1,7 @@
-import { getCurrentUserSession } from '@/lib/auth';
-import { createRazorpayOrder } from '@/lib/razorpay';
-import { ApiResponse } from '@/types/api';
-import { PlanId, RazorpayOrderResponse } from '@/types/billing';
+import { getCurrentUserSession } from '@/backend/auth/session';
+import { createRazorpayOrder } from '@/backend/billing/razorpay';
+import { ApiResponse } from '@/shared/types/api';
+import { PlanId, RazorpayOrderResponse } from '@/shared/types/billing';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';

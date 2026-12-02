@@ -1,4 +1,4 @@
-import { TailoredResume } from '@/types/resume';
+import { TailoredResume } from '@/shared/types/resume';
 import { Document, HeadingLevel, Packer, Paragraph, TextRun } from 'docx';
 import { jsPDF } from 'jspdf';
 
