@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { TailoredResume, WorkExperienceItem } from '@/shared/types/resume';
+import { AlertCircle, Check, Copy, Download, FileText, Loader2 } from 'lucide-react';
 
 interface TailoredEditorProps {
   initialResume: TailoredResume | null;
@@ -15,165 +16,158 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
   atsAfter,
 }) => {
   const [resume, setResume] = useState<TailoredResume | null>(initialResume);
-  const [isExportingPdf, setIsExportingPdf] = useState(false);
-  const [isExportingDocx, setIsExportingDocx] = useState(false);
+  const [exportingFormat, setExportingFormat] = useState<'pdf' | 'docx' | null>(null);
   const [copied, setCopied] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  // Sync when initialResume changes
   React.useEffect(() => {
-    if (initialResume) {
-      setResume(initialResume);
-    }
+    setResume(initialResume);
   }, [initialResume]);
 
   if (!resume) {
-    return (
-      <div className="editorial-card p-8 rounded-md text-center space-y-3">
-        <div className="w-10 h-10 mx-auto rounded-full bg-stone-100 flex items-center justify-center text-stone-400 font-mono text-sm">
-          03
-        </div>
-        <h3 className="text-sm font-semibold text-stone-800">
-          Tailored Resume Builder
-        </h3>
-        <p className="text-xs text-stone-500 max-w-sm mx-auto leading-relaxed">
-          After diagnosis, your rewritten, ATS-optimized resume will appear here.
-          You can edit any line inline and export clean, ATS-parseable single-column PDF and DOCX documents.
-        </p>
-      </div>
-    );
+    return null;
   }
 
-  const handleExportPdf = async () => {
-    setIsExportingPdf(true);
+  const handleExport = async (format: 'pdf' | 'docx') => {
+    setExportingFormat(format);
+    setActionError(null);
     try {
-      const res = await fetch('/api/export/pdf', {
+      const response = await fetch(`/api/export/${format}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(resume),
       });
 
-      if (!res.ok) throw new Error('PDF export failed');
-      const blob = await res.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${(resume.contactInfo.fullName || 'Resume').replace(/\s+/g, '_')}_JobSync_ATS.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    } catch (err) {
-      alert('Failed to download PDF. Please try again.');
+      if (!response.ok) {
+        throw new Error(`Could not create the ${format.toUpperCase()} file. Please try again.`);
+      }
+
+      const blobUrl = window.URL.createObjectURL(await response.blob());
+      const safeName = (resume.contactInfo.fullName || 'Resume')
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]+/g, '_') || 'Resume';
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = `${safeName}_JobSync.${format}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => window.URL.revokeObjectURL(blobUrl), 1000);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'The download failed. Please try again.');
     } finally {
-      setIsExportingPdf(false);
+      setExportingFormat(null);
     }
   };
 
-  const handleExportDocx = async () => {
-    setIsExportingDocx(true);
-    try {
-      const res = await fetch('/api/export/docx', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(resume),
-      });
-
-      if (!res.ok) throw new Error('DOCX export failed');
-      const blob = await res.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${(resume.contactInfo.fullName || 'Resume').replace(/\s+/g, '_')}_JobSync_ATS.docx`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    } catch (err) {
-      alert('Failed to download DOCX. Please try again.');
-    } finally {
-      setIsExportingDocx(false);
-    }
-  };
-
-  const handleCopyPlainText = () => {
+  const handleCopyPlainText = async () => {
     const textLines: string[] = [
       resume.contactInfo.fullName,
       `${resume.contactInfo.email} | ${resume.contactInfo.phone} | ${resume.contactInfo.location || ''}`,
-      '\nPROFESSIONAL SUMMARY',
+      '\nSUMMARY',
       resume.professionalSummary,
-      '\nTECHNICAL SKILLS',
+      '\nSKILLS',
       resume.skills.map((s) => `${s.category}: ${s.skills.join(', ')}`).join('\n'),
-      '\nWORK EXPERIENCE',
+      '\nEXPERIENCE',
       ...resume.experience.map(
         (exp) => `${exp.role} - ${exp.company} (${exp.startDate} - ${exp.endDate})\n` + exp.bullets.map((b) => `• ${b}`).join('\n')
       ),
+      '\nPROJECTS',
+      ...resume.projects.map(
+        (project) => `${project.title}${project.technologies.length ? ` - ${project.technologies.join(', ')}` : ''}\n` + project.bullets.map((bullet) => `• ${bullet}`).join('\n')
+      ),
       '\nEDUCATION',
       ...resume.education.map((edu) => `${edu.degree} - ${edu.institution} (${edu.graduationYear})`),
+      '\nCERTIFICATIONS',
+      ...(resume.certifications || []).map((certification) => `${certification.name} - ${certification.issuer}${certification.year ? ` (${certification.year})` : ''}`),
     ];
 
-    navigator.clipboard.writeText(textLines.join('\n'));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setActionError(null);
+    try {
+      await navigator.clipboard.writeText(textLines.join('\n'));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setActionError('Could not access the clipboard. You can still download the PDF or Word file.');
+    }
   };
 
   const updateExperienceBullet = (expIndex: number, bulletIndex: number, newText: string) => {
-    const updated = { ...resume };
-    updated.experience[expIndex].bullets[bulletIndex] = newText;
-    setResume(updated);
+    setResume((current) => current && ({
+      ...current,
+      experience: current.experience.map((experience, index) =>
+        index === expIndex
+          ? {
+              ...experience,
+              bullets: experience.bullets.map((bullet, bulletIndexInExperience) =>
+                bulletIndexInExperience === bulletIndex ? newText : bullet
+              ),
+            }
+          : experience
+      ),
+    }));
   };
 
   return (
-    <div className="editorial-card p-5 rounded-md space-y-5">
+    <div className="editorial-card rounded-lg p-5 space-y-5">
       {/* Action Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-4">
+      <div className="border-b border-stone-200 pb-4">
         <div>
-          <span className="text-[11px] font-mono uppercase tracking-wider text-stone-500">
-            Tailored Resume
-          </span>
-          <h3 className="text-base font-semibold text-stone-900">
-            Clean ATS Hierarchy
-          </h3>
-          <div className="flex items-center gap-2 text-xs font-mono text-stone-500 pt-1">
-            <span>Score: <strong className="text-stone-900">{atsBefore}%</strong></span>
-            <span>→</span>
-            <span className="text-emerald-700 font-bold">{atsAfter}%</span>
-            <span className="text-[10px] text-stone-400 font-sans">(Single-column ATS standard)</span>
+          <p className="text-sm font-medium text-stone-500">Your tailored resume</p>
+          <h3 className="mt-1 text-lg font-semibold text-stone-900">Review and make changes</h3>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-stone-600">
+            <span>Match score</span>
+            <strong className="text-stone-900">{atsBefore}%</strong>
+            <span aria-hidden="true">→</span>
+            <strong className="text-emerald-700">{atsAfter}%</strong>
           </div>
         </div>
 
-        {/* Download Buttons */}
-        <div className="flex items-center gap-2">
+        <div className="mt-4 grid gap-2 sm:grid-cols-3">
           <button
             type="button"
+            disabled={exportingFormat !== null}
             onClick={handleCopyPlainText}
-            className="text-xs px-2.5 py-1.5 border border-stone-300 hover:bg-stone-100 rounded font-mono transition"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-stone-300 px-3 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700"
           >
-            {copied ? '✓ Copied' : 'Copy Text'}
+            {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+            {copied ? 'Copied' : 'Copy text'}
           </button>
           <button
             type="button"
-            disabled={isExportingDocx}
-            onClick={handleExportDocx}
-            className="text-xs px-3 py-1.5 border border-stone-300 hover:bg-stone-100 rounded font-mono transition"
+            disabled={exportingFormat !== null}
+            onClick={() => handleExport('docx')}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-stone-300 px-3 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700"
           >
-            {isExportingDocx ? 'Exporting...' : 'DOCX'}
+            {exportingFormat === 'docx' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <FileText className="h-4 w-4" aria-hidden="true" />}
+            {exportingFormat === 'docx' ? 'Creating Word file…' : 'Download Word'}
           </button>
           <button
             type="button"
-            disabled={isExportingPdf}
-            onClick={handleExportPdf}
-            className="text-xs px-3.5 py-1.5 bg-stone-900 hover:bg-stone-800 text-stone-50 rounded font-mono transition shadow-sm"
+            disabled={exportingFormat !== null}
+            onClick={() => handleExport('pdf')}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-brand-teal px-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-wait disabled:bg-stone-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal focus-visible:ring-offset-2"
           >
-            {isExportingPdf ? 'Exporting...' : 'PDF'}
+            {exportingFormat === 'pdf' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />}
+            {exportingFormat === 'pdf' ? 'Creating PDF…' : 'Download PDF'}
           </button>
         </div>
+        {actionError && (
+          <p className="mt-3 flex items-start gap-2 text-sm text-rose-700" role="alert">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            {actionError}
+          </p>
+        )}
       </div>
 
       {/* Live Resume Canvas */}
-      <div className="bg-stone-50/70 border border-stone-200 rounded p-4 space-y-4 max-h-[600px] overflow-y-auto text-xs">
+      <div className="space-y-5 rounded-md border border-stone-200 bg-stone-50/70 p-4 text-sm sm:p-5">
         {/* Contact Info Header */}
         <div className="space-y-1 border-b border-stone-200 pb-3">
           <input
             type="text"
             value={resume.contactInfo.fullName}
+            aria-label="Full name"
             onChange={(e) =>
               setResume({
                 ...resume,
@@ -182,7 +176,7 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
             }
             className="w-full text-base font-bold text-stone-900 bg-transparent border-b border-transparent hover:border-stone-300 focus:border-stone-800 focus:outline-none"
           />
-          <div className="text-[11px] text-stone-500 flex flex-wrap gap-2 font-mono">
+          <div className="flex flex-wrap gap-2 text-sm text-stone-600">
             <span>{resume.contactInfo.email}</span>
             <span>•</span>
             <span>{resume.contactInfo.phone}</span>
@@ -193,27 +187,28 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
 
         {/* Professional Summary */}
         <div className="space-y-1.5">
-          <h4 className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-800 border-b border-stone-200 pb-1">
+          <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">
             Professional Summary
           </h4>
           <textarea
             rows={3}
             value={resume.professionalSummary}
+            aria-label="Professional summary"
             onChange={(e) =>
               setResume({ ...resume, professionalSummary: e.target.value })
             }
-            className="w-full text-xs p-2 border border-stone-200 rounded bg-white focus:outline-none focus:ring-1 focus:ring-stone-800 leading-relaxed"
+            className="w-full rounded border border-stone-200 bg-white p-2 text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-stone-700"
           />
         </div>
 
         {/* Technical Skills */}
         <div className="space-y-2">
-          <h4 className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-800 border-b border-stone-200 pb-1">
+          <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">
             Technical Skills
           </h4>
           {resume.skills.map((skillGroup, sIdx) => (
             <div key={sIdx} className="space-y-1">
-              <span className="font-semibold text-stone-800 text-[11px]">
+              <span className="text-sm font-semibold text-stone-800">
                 {skillGroup.category}:
               </span>
               <div className="flex flex-wrap gap-1">
@@ -232,18 +227,18 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
 
         {/* Work Experience with Editable Bullets */}
         <div className="space-y-3">
-          <h4 className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-800 border-b border-stone-200 pb-1">
+          <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">
             Work Experience
           </h4>
           {resume.experience.map((exp: WorkExperienceItem, eIdx: number) => (
-            <div key={exp.id || eIdx} className="space-y-2 bg-white p-3 border border-stone-200 rounded">
-              <div className="flex items-center justify-between">
+            <div key={exp.id || eIdx} className="space-y-2 rounded border border-stone-200 bg-white p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-bold text-stone-900">{exp.role}</span>
-                <span className="text-[11px] font-mono text-stone-500">
+              <span className="text-sm text-stone-500">
                   {exp.startDate} – {exp.endDate}
                 </span>
               </div>
-              <div className="text-[11px] text-stone-600 italic">
+              <div className="text-sm text-stone-600">
                 {exp.company} {exp.location ? `| ${exp.location}` : ''}
               </div>
 
@@ -254,8 +249,9 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
                     <textarea
                       rows={2}
                       value={bullet}
+                      aria-label={`Experience bullet ${bIdx + 1} for ${exp.role}`}
                       onChange={(e) => updateExperienceBullet(eIdx, bIdx, e.target.value)}
-                      className="w-full text-xs p-1.5 border border-stone-200 rounded bg-stone-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-stone-800"
+                      className="w-full rounded border border-stone-200 bg-stone-50 p-2 text-base leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-700"
                     />
                   </div>
                 ))}
@@ -264,25 +260,57 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
           ))}
         </div>
 
+        {resume.projects.length > 0 && (
+          <div className="space-y-2">
+            <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">Projects</h4>
+            {resume.projects.map((project, index) => (
+              <div key={project.id || index} className="rounded border border-stone-200 bg-white p-3">
+                <p className="font-semibold text-stone-900">{project.title}</p>
+                {project.technologies.length > 0 && (
+                  <p className="mt-1 text-sm text-stone-600">{project.technologies.join(', ')}</p>
+                )}
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-700">
+                  {project.bullets.map((bullet, bulletIndex) => <li key={bulletIndex}>{bullet}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+
         {/* Education */}
         <div className="space-y-2">
-          <h4 className="font-mono text-[11px] font-bold uppercase tracking-wider text-stone-800 border-b border-stone-200 pb-1">
+          <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">
             Education
           </h4>
           {resume.education.map((edu, edIdx) => (
-            <div key={edu.id || edIdx} className="flex justify-between text-xs">
+            <div key={edu.id || edIdx} className="flex flex-wrap justify-between gap-2 text-sm">
               <div>
                 <span className="font-semibold text-stone-900">{edu.degree}</span>
-                <span className="text-stone-500 block text-[11px]">
+                <span className="mt-0.5 block text-stone-500">
                   {edu.institution} {edu.scoreOrGpa ? `| GPA: ${edu.scoreOrGpa}` : ''}
                 </span>
               </div>
-              <span className="font-mono text-stone-500 text-[11px]">
+              <span className="text-stone-500">
                 {edu.graduationYear}
               </span>
             </div>
           ))}
         </div>
+
+        {(resume.certifications?.length ?? 0) > 0 && (
+          <div className="space-y-2">
+            <h4 className="border-b border-stone-200 pb-1 text-sm font-semibold text-stone-800">Certifications</h4>
+            <ul className="space-y-1 text-sm text-stone-700">
+              {resume.certifications?.map((certification, index) => (
+                <li key={`${certification.name}-${index}`}>
+                  <span className="font-medium">{certification.name}</span>
+                  {certification.issuer && ` · ${certification.issuer}`}
+                  {certification.year && ` · ${certification.year}`}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   );

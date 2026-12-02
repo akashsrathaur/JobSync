@@ -95,7 +95,7 @@ export async function POST(req: NextRequest) {
         fileName,
         fileSizeBytes,
         fileType,
-        extractedSnippet: extractedRawText.slice(0, 300) + '...',
+        extractedText: extractedRawText,
         totalCharacters: extractedRawText.length,
         estimatedTokens,
       },

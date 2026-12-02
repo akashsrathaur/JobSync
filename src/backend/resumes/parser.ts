@@ -1,5 +1,6 @@
 import { RawExtractedResume } from '@/shared/types/resume';
 import { extractBasicContactHints } from '../privacy/pii';
+import mammoth from 'mammoth';
 
 export const MAX_UPLOAD_SIZE = 5 * 1024 * 1024; // 5 MB
 export const MAX_EXTRACTED_CHARACTERS = 40_000; // Safeguard against gigantic text dumps
@@ -41,33 +42,9 @@ export function validateFileMagicBytes(buffer: Buffer): DetectedFileType {
   return 'unknown';
 }
 
-/**
- * Parses DOCX XML stream safely by reading document.xml from ZIP entries
- * without external XML entity resolution (XXE prevention)
- */
 async function extractTextFromDocxBuffer(buffer: Buffer): Promise<string> {
-  // A DOCX file is a zip containing word/document.xml
-  // We extract plain text by stripping XML tags without invoking full entity resolvers
-  const textContent = buffer.toString('utf-8');
-  
-  // Extract text nodes inside <w:t> tags
-  const matches = textContent.match(/<w:t[^>]*>([^<]+)<\/w:t>/g);
-  if (matches && matches.length > 0) {
-    const extracted = matches
-      .map((tag) => tag.replace(/<[^>]+>/g, ''))
-      .join(' ')
-      .replace(/\s+/g, ' ');
-    return extracted;
-  }
-
-  // Fallback regex text cleaning for non-standard compressed segments
-  const cleaned = textContent
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/[^\x20-\x7E\n\r\t]/g, ' ')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
-
-  return cleaned.slice(0, MAX_EXTRACTED_CHARACTERS);
+  const result = await mammoth.extractRawText({ buffer });
+  return result.value;
 }
 
 /**
@@ -129,7 +106,7 @@ export async function parseUploadedResumeFile(
     .trim();
 
   if (extractedRawText.length < 50) {
-    throw new Error('Could not extract readable text from resume. Please ensure the document is not an image scan or password-protected.');
+    throw new Error('Could not extract readable text from this document. Please ensure it is not an image scan or password-protected.');
   }
 
   const contactHints = extractBasicContactHints(extractedRawText);

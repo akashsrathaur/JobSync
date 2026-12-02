@@ -1,126 +1,165 @@
 import Link from 'next/link';
-import React from 'react';
-import { EconomicsCalculator } from '@/frontend/components/billing/EconomicsCalculator';
-import { ScoreBadge } from '@/frontend/components/shared/ScoreBadge';
-import { PLANS } from '@/shared/economics';
-import { RazorpayCheckout } from '@/frontend/components/billing/RazorpayCheckout';
+import { ArrowRight, Briefcase, Check, Download, FileText } from 'lucide-react';
+
+const workflow = [
+  {
+    step: '01',
+    title: 'Add your resume',
+    description: 'Upload a PDF or Word file, or paste your resume text.',
+    icon: FileText,
+  },
+  {
+    step: '02',
+    title: 'Add the job post',
+    description: 'Upload the job description or paste the listing.',
+    icon: Briefcase,
+  },
+  {
+    step: '03',
+    title: 'Review and download',
+    description: 'Edit suggestions, then export a PDF or Word file.',
+    icon: Download,
+  },
+];
 
 export default function HomePage() {
   return (
-    <div className="space-y-20 py-4">
-      {/* Editorial Hero Section */}
-      <section className="space-y-6 max-w-4xl">
-        <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-stone-100 border border-stone-200 text-stone-700 text-xs font-mono">
-          <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-          <span>Zero AI Buzzwords • Zero Fabricated Experience • India-First Pricing</span>
-        </div>
+    <div className="space-y-16 py-5 sm:space-y-20 sm:py-10">
+      <section className="relative overflow-hidden rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-orange-50 p-6 sm:p-10 lg:p-14">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-teal-200/30 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 left-1/4 h-64 w-64 rounded-full bg-orange-200/30 blur-3xl" />
 
-        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-stone-900 leading-[1.15]">
-          Diagnose real resume weaknesses. <br />
-          <span className="text-stone-500 font-normal">
-            Generate truthful, role-tailored resumes that pass technical recruiters.
-          </span>
-        </h1>
-
-        <p className="text-sm sm:text-base text-stone-600 leading-relaxed max-w-2xl">
-          Most AI resume tools write generic corporate slop with words like <em>"spearheaded"</em>, <em>"leveraged"</em>, and made-up metrics that get rejected by hiring managers in India. JobSync audits your genuine gaps, fixes passive bullets, and bridges missing JD requirements without hallucinating.
-        </p>
-
-        <div className="flex flex-wrap items-center gap-3 pt-2">
-          <Link
-            href="/workspace"
-            className="px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-stone-50 text-xs font-mono font-semibold uppercase tracking-wider rounded transition shadow-sm"
-          >
-            Launch Diagnostic Workspace →
-          </Link>
-          <a
-            href="#before-after"
-            className="px-4 py-2.5 border border-stone-300 hover:bg-stone-100 text-stone-800 text-xs font-mono rounded transition"
-          >
-            See Before vs After Audit
-          </a>
-        </div>
-      </section>
-
-      {/* Before & After Transformation Demo */}
-      <section id="before-after" className="space-y-6 scroll-mt-20">
-        <div className="border-b border-stone-200 pb-3">
-          <span className="text-xs font-mono uppercase tracking-wider text-stone-500">
-            Real Proof Over Hype
-          </span>
-          <h2 className="text-xl font-bold text-stone-900 mt-1">
-            How JobSync Eliminates AI-Slop & Bridges Gaps
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Left: What AI Slop / Typical Resumes Write */}
-          <div className="editorial-card p-5 rounded-md border-rose-200 bg-rose-50/20 space-y-4">
-            <div className="flex items-center justify-between border-b border-rose-100 pb-3">
-              <span className="text-xs font-mono font-bold text-rose-800 uppercase">
-                ✕ Common Resume / Generic AI Slop
+        <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_0.95fr] lg:gap-12">
+          <div className="max-w-xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/80 px-3 py-1.5 text-sm font-medium text-teal-800">
+              <span className="h-2 w-2 rounded-full bg-brand-teal" />
+              A clearer way to tailor your resume
+            </div>
+            <h1 className="mt-6 text-4xl font-semibold leading-[1.1] tracking-tight text-brand-ink sm:text-5xl lg:text-5xl">
+              Make your resume fit the role.
+              <span className="mt-2 block text-brand-teal">Keep it yours.</span>
+            </h1>
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
+              Add your resume and a job post. Review the suggested changes, edit what you want, and download your copy.
+            </p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <Link
+                href="/workspace"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-teal px-5 text-base font-semibold text-white shadow-lg shadow-teal-900/15 transition hover:-translate-y-0.5 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal focus-visible:ring-offset-2"
+              >
+                Start with your resume
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="#how-it-works"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-emerald-200 bg-white/80 px-5 text-base font-medium text-brand-ink transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal"
+              >
+                See how it works
+              </Link>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-brand-teal" aria-hidden="true" />
+                PDF and Word files
               </span>
-              <ScoreBadge score={42} size="sm" />
-            </div>
-
-            <div className="space-y-3 text-xs">
-              <div className="p-3 bg-white rounded border border-rose-200">
-                <span className="text-[10px] font-mono text-rose-700 uppercase block font-semibold mb-1">
-                  Vague & Fluffy Bullet:
-                </span>
-                <p className="text-stone-700 italic">
-                  "Spearheaded dynamic frontend features leveraging React to supercharge customer engagement and synergy across teams."
-                </p>
-                <div className="text-[11px] text-rose-600 mt-2 font-mono">
-                  Flaw: Banned buzzwords ("spearheaded", "leveraging", "supercharge"). Zero scale, volume, or technical specifics.
-                </div>
-              </div>
-
-              <div className="p-3 bg-white rounded border border-rose-200">
-                <span className="text-[10px] font-mono text-rose-700 uppercase block font-semibold mb-1">
-                  Missing Hard Skill (Fabrication Trap):
-                </span>
-                <p className="text-stone-700 italic">
-                  Candidate only used Docker locally. Generic AI falsely claims: "5 years scaling enterprise Kubernetes clusters."
-                </p>
-                <div className="text-[11px] text-rose-600 mt-2 font-mono">
-                  Risk: Immediate interview failure when quizzed on etcd, ingress controllers, or node affinity.
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: JobSync Truthful Recruiter-Grade Output */}
-          <div className="editorial-card p-5 rounded-md border-emerald-200 bg-emerald-50/20 space-y-4">
-            <div className="flex items-center justify-between border-b border-emerald-100 pb-3">
-              <span className="text-xs font-mono font-bold text-emerald-800 uppercase">
-                ✓ JobSync Truthful Recruiter Standard
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-brand-teal" aria-hidden="true" />
+                You approve every edit
               </span>
-              <ScoreBadge score={84} size="sm" />
             </div>
+          </div>
 
-            <div className="space-y-3 text-xs">
-              <div className="p-3 bg-white rounded border border-emerald-200">
-                <span className="text-[10px] font-mono text-emerald-700 uppercase block font-semibold mb-1">
-                  Grounded Action + Stack + Scale Formula:
+          <div className="relative mx-auto w-full max-w-xl">
+            <div className="absolute -right-3 top-8 h-20 w-20 rounded-2xl bg-brand-coral/20 blur-xl sm:-right-6" />
+            <div className="relative rounded-3xl border border-white bg-white/90 p-4 shadow-2xl shadow-teal-950/10 backdrop-blur sm:p-6">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-brand-ink">Role match overview</p>
+                  <p className="mt-1 text-xs text-slate-500">Example data · Product engineer</p>
+                </div>
+                <span className="rounded-full bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-800">
+                  Example
                 </span>
-                <p className="text-stone-900 font-medium">
-                  "Rebuilt checkout workflow using Next.js 14 and React Server Components, reducing initial JavaScript bundle by 38% and lowering checkout drop-off from 6.2% to 4.1%."
-                </p>
-                <div className="text-[11px] text-emerald-700 mt-2 font-mono">
-                  Strictly grounded: Concrete tech stack, quantifiable latency/bundle metric, zero buzzwords.
+              </div>
+
+              <div className="mt-5 grid grid-cols-[96px_1fr] items-center gap-4 sm:grid-cols-[116px_1fr] sm:gap-6">
+                <div className="relative aspect-square">
+                  <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" role="img" aria-label="Illustrative role match score of 78 percent">
+                    <circle cx="50" cy="50" r="36" fill="none" stroke="#e5eee9" strokeWidth="8" />
+                    <circle
+                      className="score-ring"
+                      cx="50"
+                      cy="50"
+                      r="36"
+                      fill="none"
+                      stroke="#107c72"
+                      strokeLinecap="round"
+                      strokeWidth="8"
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-2xl font-bold tracking-tight text-brand-ink sm:text-3xl">78%</span>
+                    <span className="text-[11px] font-medium text-slate-500">role match</span>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-sm">
+                    <span className="font-semibold text-brand-ink">Area match</span>
+                    <span className="text-xs text-slate-500">illustrative</span>
+                  </div>
+                  <div className="relative mt-3 flex h-24 items-end gap-2 overflow-hidden rounded-xl bg-emerald-50/80 px-3 pt-3">
+                    <div className="chart-bar chart-bar-1 h-[45%] flex-1 rounded-t-md bg-teal-300" />
+                    <div className="chart-bar chart-bar-2 h-[72%] flex-1 rounded-t-md bg-teal-400" />
+                    <div className="chart-bar chart-bar-3 h-[58%] flex-1 rounded-t-md bg-brand-teal" />
+                    <div className="chart-bar chart-bar-4 h-[88%] flex-1 rounded-t-md bg-brand-ink" />
+                    <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true">
+                      <path
+                        className="chart-line"
+                        d="M4 62 C17 58 22 45 37 49 S57 39 69 36 S86 23 96 17"
+                        fill="none"
+                        stroke="#e98d68"
+                        strokeLinecap="round"
+                        strokeWidth="3"
+                      />
+                    </svg>
+                  </div>
+                  <div className="mt-2 grid grid-cols-4 text-center text-[10px] font-medium text-slate-500">
+                    <span>Skills</span><span>Scope</span><span>Clarity</span><span>Fit</span>
+                  </div>
                 </div>
               </div>
 
-              <div className="p-3 bg-white rounded border border-emerald-200">
-                <span className="text-[10px] font-mono text-emerald-700 uppercase block font-semibold mb-1">
-                  Truthful Transferable Bridge (No Lies):
-                </span>
-                <p className="text-stone-900 font-medium">
-                  Flags Kubernetes under "Missing Skills" and writes: "Containerized 12 microservices using Docker; orchestrated task definitions directly transferable to K8s pods."
-                </p>
-                <div className="text-[11px] text-emerald-700 mt-2 font-mono">
-                  Honest: Positions transferable container expertise without fabricating production Kubernetes tenure.
+              <div className="mt-5 rounded-2xl border border-emerald-100 bg-[#f7fbf8] p-3 sm:p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-teal-800">Relevant skills found</p>
+                    <p className="mt-1 text-sm text-brand-ink">TypeScript · REST APIs · PostgreSQL</p>
+                  </div>
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-brand-teal">
+                    <Check className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="relative mt-4">
+                <div className="absolute left-[17%] right-[17%] top-5 h-px bg-emerald-200" aria-hidden="true" />
+                <div className="relative grid grid-cols-3 gap-2">
+                  {workflow.map(({ step, title }, index) => (
+                    <div
+                      key={step}
+                      className="workflow-node rounded-xl border border-emerald-100 bg-white px-2 py-2.5 text-center"
+                    >
+                      <span className={`mx-auto flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold ${
+                        index === 2 ? 'bg-orange-100 text-orange-800' : 'bg-brand-mint text-teal-800'
+                      }`}>
+                        {index < 2 ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : step}
+                      </span>
+                      <span className="mt-1.5 block text-[10px] font-medium leading-tight text-slate-600 sm:text-xs">
+                        {title}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -128,176 +167,73 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4-Pillar Weakness Diagnostic Feature Walkthrough */}
-      <section className="space-y-6">
-        <div className="border-b border-stone-200 pb-3">
-          <span className="text-xs font-mono uppercase tracking-wider text-stone-500">
-            Diagnostic Standard
-          </span>
-          <h2 className="text-xl font-bold text-stone-900 mt-1">
-            The 4-Part Resume Weakness Audit
+      <section id="how-it-works" className="scroll-mt-24">
+        <div className="max-w-2xl">
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-teal">How it works</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-brand-ink sm:text-3xl">
+            Three steps. You stay in control.
           </h2>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="editorial-card p-4 rounded-md space-y-2">
-            <span className="text-xs font-mono font-bold text-stone-800">01. ATS Keywords</span>
-            <h4 className="text-sm font-semibold text-stone-900">Hard Skill Gap Analysis</h4>
-            <p className="text-xs text-stone-600 leading-relaxed">
-              Finds exact missing hard skills, libraries, and frameworks required by the JD without blind keyword stuffing.
-            </p>
-          </div>
-
-          <div className="editorial-card p-4 rounded-md space-y-2">
-            <span className="text-xs font-mono font-bold text-stone-800">02. Evidence Deficits</span>
-            <h4 className="text-sm font-semibold text-stone-900">Quantifiable Metrics</h4>
-            <p className="text-xs text-stone-600 leading-relaxed">
-              Identifies passive claims and suggests precise technical scale questions (RPS, table size, latency) to extract real numbers.
-            </p>
-          </div>
-
-          <div className="editorial-card p-4 rounded-md space-y-2">
-            <span className="text-xs font-mono font-bold text-stone-800">03. Structure & Layout</span>
-            <h4 className="text-sm font-semibold text-stone-900">ATS Parsing Traps</h4>
-            <p className="text-xs text-stone-600 leading-relaxed">
-              Flattens bloated summaries, highlights buried projects, and ensures clean single-column PDF/DOCX machine readability.
-            </p>
-          </div>
-
-          <div className="editorial-card p-4 rounded-md space-y-2">
-            <span className="text-xs font-mono font-bold text-stone-800">04. Red Flags & Overclaims</span>
-            <h4 className="text-sm font-semibold text-stone-900">Seniority Alignment</h4>
-            <p className="text-xs text-stone-600 leading-relaxed">
-              Catches senior misalignments, domain mismatch, and unsupported buzzwords before a human recruiter rejects the profile.
-            </p>
-          </div>
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          {workflow.map(({ step, title, description, icon: Icon }) => (
+            <article key={step} className="editorial-card rounded-2xl p-5 sm:p-6">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-brand-coral">{step}</span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-mint text-brand-teal">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+              </div>
+              <h3 className="mt-5 text-lg font-semibold text-brand-ink">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* Unit Economics Calculator Section */}
-      <section id="economics" className="space-y-4 scroll-mt-20">
-        <EconomicsCalculator />
-      </section>
-
-      {/* India Subscription Plans */}
-      <section id="pricing-section" className="space-y-6">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-xs font-mono uppercase tracking-wider text-stone-500">
-            India-First Pricing
-          </span>
-          <h2 className="text-2xl font-bold text-stone-900">
-            Transparent Plans in INR (₹)
+      <section className="grid items-center gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-teal">A useful first draft</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-brand-ink sm:text-3xl">
+            Clearer wording, still your experience.
           </h2>
-          <p className="text-xs text-stone-600">
-            All prices are all-inclusive with 18% GST and Razorpay fee transparency. Pay via UPI, RuPay, or Cards.
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600">
+            JobSync compares the job post with what you provide. Keep, edit, or remove each suggestion before exporting.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-          {/* 7-Day Sprint Pass */}
-          <div className="editorial-card p-5 rounded-lg space-y-4 flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="font-semibold text-stone-900 text-sm">
-                  {PLANS.sprint_7d.name}
-                </span>
-                <span className="text-[10px] font-mono bg-stone-100 text-stone-800 px-2 py-0.5 rounded">
-                  7 Days
-                </span>
-              </div>
-              <div className="text-2xl font-bold text-stone-900">
-                ₹{PLANS.sprint_7d.priceInr}
-                <span className="text-xs font-normal text-stone-500 font-mono ml-1">all-inclusive</span>
-              </div>
-              <p className="text-xs text-stone-600">
-                {PLANS.sprint_7d.description}
-              </p>
-              <ul className="space-y-2 text-xs text-stone-700 pt-2 border-t border-stone-100">
-                {PLANS.sprint_7d.features.map((feat, idx) => (
-                  <li key={idx} className="flex items-start gap-1.5">
-                    <span className="text-emerald-700">✓</span>
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <RazorpayCheckout
-              planId="sprint_7d"
-              planName={PLANS.sprint_7d.name}
-              priceInr={PLANS.sprint_7d.priceInr}
-            />
-          </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <article className="rounded-2xl border border-orange-200 bg-orange-50/70 p-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-orange-800">Before</p>
+            <p className="mt-3 text-base leading-relaxed text-brand-ink">
+              “Worked on backend APIs for the product.”
+            </p>
+            <p className="mt-4 text-xs text-slate-600">A little context goes a long way.</p>
+          </article>
+          <article className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-teal-800">Possible edit</p>
+            <p className="mt-3 text-base leading-relaxed text-brand-ink">
+              “Built backend APIs for the product using TypeScript.”
+            </p>
+            <p className="mt-4 text-xs text-slate-600">Example only—review before using.</p>
+          </article>
+        </div>
+      </section>
 
-          {/* Starter Monthly */}
-          <div className="editorial-card p-5 rounded-lg space-y-4 border-stone-800 shadow-md relative flex flex-col justify-between">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 bg-stone-900 text-stone-50 text-[10px] font-mono font-semibold uppercase rounded">
-              Most Popular
-            </div>
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="font-semibold text-stone-900 text-sm">
-                  {PLANS.starter_monthly.name}
-                </span>
-                <span className="text-[10px] font-mono bg-stone-100 text-stone-800 px-2 py-0.5 rounded">
-                  Monthly
-                </span>
-              </div>
-              <div className="text-2xl font-bold text-stone-900">
-                ₹{PLANS.starter_monthly.priceInr}
-                <span className="text-xs font-normal text-stone-500 font-mono ml-1">/ month</span>
-              </div>
-              <p className="text-xs text-stone-600">
-                {PLANS.starter_monthly.description}
-              </p>
-              <ul className="space-y-2 text-xs text-stone-700 pt-2 border-t border-stone-100">
-                {PLANS.starter_monthly.features.map((feat, idx) => (
-                  <li key={idx} className="flex items-start gap-1.5">
-                    <span className="text-emerald-700">✓</span>
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <RazorpayCheckout
-              planId="starter_monthly"
-              planName={PLANS.starter_monthly.name}
-              priceInr={PLANS.starter_monthly.priceInr}
-            />
+      <section className="overflow-hidden rounded-3xl bg-brand-ink px-6 py-9 text-white sm:px-10 sm:py-12">
+        <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-sm font-medium text-emerald-200">Ready when you are</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+              Bring a resume. Leave with a draft you can edit.
+            </h2>
           </div>
-
-          {/* Pro Monthly */}
-          <div className="editorial-card p-5 rounded-lg space-y-4 flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="font-semibold text-stone-900 text-sm">
-                  {PLANS.pro_monthly.name}
-                </span>
-                <span className="text-[10px] font-mono bg-stone-100 text-stone-800 px-2 py-0.5 rounded">
-                  Staff / Pro
-                </span>
-              </div>
-              <div className="text-2xl font-bold text-stone-900">
-                ₹{PLANS.pro_monthly.priceInr}
-                <span className="text-xs font-normal text-stone-500 font-mono ml-1">/ month</span>
-              </div>
-              <p className="text-xs text-stone-600">
-                {PLANS.pro_monthly.description}
-              </p>
-              <ul className="space-y-2 text-xs text-stone-700 pt-2 border-t border-stone-100">
-                {PLANS.pro_monthly.features.map((feat, idx) => (
-                  <li key={idx} className="flex items-start gap-1.5">
-                    <span className="text-emerald-700">✓</span>
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <RazorpayCheckout
-              planId="pro_monthly"
-              planName={PLANS.pro_monthly.name}
-              priceInr={PLANS.pro_monthly.priceInr}
-            />
-          </div>
+          <Link
+            href="/workspace"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 text-base font-semibold text-brand-ink transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-ink"
+          >
+            Open workspace
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       </section>
     </div>

@@ -4,30 +4,29 @@
 
 @layer base {
   :root {
-    --background: 40 20% 98%;
-    --foreground: 220 20% 10%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 173 80% 26%;
+    --background: 70 20% 98%;
+    --foreground: 188 38% 16%;
+    --border: 155 17% 88%;
+    --input: 155 17% 88%;
+    --ring: 173 77% 27%;
   }
 
   body {
-    background-color: #faf9f6;
-    color: #111827;
+    background-color: #f7f7f2;
+    color: #18383b;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
   }
 }
 
-/* Restrained Editorial Typography & Precision Controls */
 .editorial-border {
-  border: 1px solid #e5e7eb;
+  border: 1px solid #dfe9e5;
 }
 
 .editorial-card {
   background-color: #ffffff;
-  border: 1px solid #e5e7eb;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
+  border: 1px solid #dfe9e5;
+  box-shadow: 0 4px 18px -14px rgba(24, 56, 59, 0.34);
 }
 
 .editorial-tag {
@@ -40,18 +39,75 @@
   border-radius: 0.25rem;
 }
 
-/* Custom scrollbars for workspace panels */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f3f4f6;
+  background: #eff4f1;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d1d5db;
+  background: #bdcec8;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+  background: #8da99e;
+}
+
+.chart-line {
+  stroke-dasharray: 520;
+  stroke-dashoffset: 520;
+  animation: chart-line-draw 1.8s ease-out 0.2s forwards;
+}
+
+.chart-bar {
+  transform: scaleY(0);
+  transform-origin: bottom;
+  animation: chart-bar-grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.chart-bar-1 { animation-delay: 0.15s; }
+.chart-bar-2 { animation-delay: 0.28s; }
+.chart-bar-3 { animation-delay: 0.41s; }
+.chart-bar-4 { animation-delay: 0.54s; }
+
+.score-ring {
+  stroke-dasharray: 226;
+  stroke-dashoffset: 226;
+  animation: score-ring-fill 1.2s ease-out 0.3s forwards;
+}
+
+.workflow-node {
+  animation: workflow-appear 0.55s ease-out both;
+}
+
+.workflow-node:nth-child(2) { animation-delay: 0.12s; }
+.workflow-node:nth-child(3) { animation-delay: 0.24s; }
+
+@keyframes chart-line-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes chart-bar-grow {
+  to { transform: scaleY(1); }
+}
+
+@keyframes score-ring-fill {
+  to { stroke-dashoffset: 50; }
+}
+
+@keyframes workflow-appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

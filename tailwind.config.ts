@@ -14,6 +14,13 @@ const config: Config = {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        brand: {
+          ink: "#18383b",
+          teal: "#107c72",
+          mint: "#e1f3ec",
+          coral: "#e98d68",
+          paper: "#f7f7f2",
+        },
         surface: {
           50: "#fafaf9",
           100: "#f5f5f4",
@@ -38,9 +45,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        serif: ["var(--font-serif)", "Georgia", "serif"],
-        sans: ["var(--font-sans)", "-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+        serif: ["Georgia", "serif"],
+        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        mono: ["ui-monospace", "SFMono-Regular", "monospace"],
       },
       borderRadius: {
         DEFAULT: "0.25rem",

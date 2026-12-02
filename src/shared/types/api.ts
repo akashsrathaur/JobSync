@@ -17,9 +17,16 @@ export interface IngestResponseData {
   fileName: string;
   fileSizeBytes: number;
   fileType: string;
-  extractedSnippet: string;
+  extractedText: string;
   totalCharacters: number;
   estimatedTokens: number;
+}
+
+export interface JobDescriptionIngestResponseData {
+  fileName: string;
+  fileType: string;
+  extractedText: string;
+  totalCharacters: number;
 }
 
 export interface TailorRequestPayload {

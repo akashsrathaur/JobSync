@@ -8,19 +8,12 @@ interface WeaknessAuditCardProps {
   audit: ResumeWeaknessAudit | null;
   atsBefore: number;
   atsAfter: number;
-  telemetry?: {
-    model: string;
-    inputTokens: number;
-    outputTokens: number;
-    estimatedCostInr: number;
-  };
 }
 
 export const WeaknessAuditCard: React.FC<WeaknessAuditCardProps> = ({
   audit,
   atsBefore,
   atsAfter,
-  telemetry,
 }) => {
   const [activeTab, setActiveTab] = useState<'keywords' | 'impact' | 'structure' | 'mismatches' | 'questions'>('keywords');
 
@@ -30,12 +23,9 @@ export const WeaknessAuditCard: React.FC<WeaknessAuditCardProps> = ({
         <div className="w-10 h-10 mx-auto rounded-full bg-stone-100 flex items-center justify-center text-stone-400 font-mono text-sm">
           02
         </div>
-        <h3 className="text-sm font-semibold text-stone-800">
-          Weakness Diagnostic Ready
-        </h3>
+        <h3 className="text-sm font-semibold text-stone-800">Your resume review</h3>
         <p className="text-xs text-stone-500 max-w-sm mx-auto leading-relaxed">
-          Upload your resume and paste a Job Description on the left, then click{' '}
-          <strong className="text-stone-700">"Diagnose Weaknesses"</strong> to receive an unvarnished audit of ATS gaps, vague bullets, and missing hard skills.
+          Add your resume and the job description to see the review here.
         </p>
       </div>
     );
@@ -47,12 +37,8 @@ export const WeaknessAuditCard: React.FC<WeaknessAuditCardProps> = ({
       <div className="border-b border-stone-200 pb-4 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <span className="text-[11px] font-mono uppercase tracking-wider text-stone-500">
-              Diagnostic Audit Report
-            </span>
-            <h3 className="text-base font-semibold text-stone-900">
-              Current Resume Weakness Breakdown
-            </h3>
+            <span className="text-sm font-medium text-stone-500">Resume review</span>
+            <h3 className="mt-1 text-lg font-semibold text-stone-900">What to improve</h3>
           </div>
 
           <div className="flex items-center gap-3">
@@ -62,7 +48,7 @@ export const WeaknessAuditCard: React.FC<WeaknessAuditCardProps> = ({
             </div>
             <span className="text-stone-300">→</span>
             <div className="text-right">
-              <span className="block text-[10px] text-stone-400 uppercase font-mono">Truthful Tailored</span>
+              <span className="block text-[10px] text-stone-400 uppercase font-mono">Tailored</span>
               <ScoreBadge score={atsAfter} size="sm" />
             </div>
           </div>
@@ -70,82 +56,75 @@ export const WeaknessAuditCard: React.FC<WeaknessAuditCardProps> = ({
 
         {/* Executive Recruiter Verdict */}
         <div className="p-3 bg-stone-50 border border-stone-200 rounded text-xs text-stone-800 leading-relaxed">
-          <strong className="font-semibold text-stone-900 font-mono text-[11px] uppercase mr-1">
-            Recruiter Verdict:
+          <strong className="font-semibold text-stone-900 mr-1">
+            Summary:
           </strong>
           {audit.executiveVerdict}
         </div>
 
-        {/* Telemetry pill */}
-        {telemetry && (
-          <div className="flex items-center gap-2 text-[10px] font-mono text-stone-500 pt-1">
-            <span className="px-1.5 py-0.5 bg-stone-100 rounded border border-stone-200">
-              Engine: {telemetry.model}
-            </span>
-            <span>•</span>
-            <span>Tokens: {telemetry.inputTokens} In / {telemetry.outputTokens} Out</span>
-            <span>•</span>
-            <span className="text-emerald-700 font-semibold">Cost: ₹{telemetry.estimatedCostInr.toFixed(3)}</span>
-          </div>
-        )}
       </div>
 
       {/* Diagnostic Category Tabs */}
-      <div className="flex border-b border-stone-200 overflow-x-auto text-xs font-mono">
+      <div className="flex border-b border-stone-200 overflow-x-auto text-sm">
         <button
           type="button"
+          aria-pressed={activeTab === 'keywords'}
           onClick={() => setActiveTab('keywords')}
-          className={`px-3 py-2 border-b-2 font-medium whitespace-nowrap ${
+          className={`min-h-11 px-3 py-2 border-b-2 font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 ${
             activeTab === 'keywords'
-              ? 'border-stone-900 text-stone-900'
+              ? 'border-brand-teal text-brand-teal'
               : 'border-transparent text-stone-500 hover:text-stone-800'
           }`}
         >
-          ATS Keywords ({audit.atsKeywordIssues.length})
+          Keywords ({audit.atsKeywordIssues.length})
         </button>
         <button
           type="button"
+          aria-pressed={activeTab === 'impact'}
           onClick={() => setActiveTab('impact')}
-          className={`px-3 py-2 border-b-2 font-medium whitespace-nowrap ${
+          className={`min-h-11 px-3 py-2 border-b-2 font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 ${
             activeTab === 'impact'
-              ? 'border-stone-900 text-stone-900'
+              ? 'border-brand-teal text-brand-teal'
               : 'border-transparent text-stone-500 hover:text-stone-800'
           }`}
         >
-          Impact Deficits ({audit.impactDeficits.length})
+          Bullet points ({audit.impactDeficits.length})
         </button>
         <button
           type="button"
+          aria-pressed={activeTab === 'structure'}
           onClick={() => setActiveTab('structure')}
-          className={`px-3 py-2 border-b-2 font-medium whitespace-nowrap ${
+          className={`min-h-11 px-3 py-2 border-b-2 font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 ${
             activeTab === 'structure'
-              ? 'border-stone-900 text-stone-900'
+              ? 'border-brand-teal text-brand-teal'
               : 'border-transparent text-stone-500 hover:text-stone-800'
           }`}
         >
-          Structure Flaws ({audit.structuralFlaws.length})
+          Structure ({audit.structuralFlaws.length})
         </button>
         <button
           type="button"
+          aria-pressed={activeTab === 'mismatches'}
           onClick={() => setActiveTab('mismatches')}
-          className={`px-3 py-2 border-b-2 font-medium whitespace-nowrap ${
+          className={`min-h-11 px-3 py-2 border-b-2 font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 ${
             activeTab === 'mismatches'
-              ? 'border-stone-900 text-stone-900'
+              ? 'border-brand-teal text-brand-teal'
               : 'border-transparent text-stone-500 hover:text-stone-800'
           }`}
         >
-          Missing Skills & Bridges ({audit.missingHardSkills.length})
+          Skill gaps ({audit.missingHardSkills.length})
         </button>
         <button
           type="button"
+          aria-pressed={activeTab === 'questions'}
           onClick={() => setActiveTab('questions')}
-          className={`px-3 py-2 border-b-2 font-medium whitespace-nowrap ${
+          className={`min-h-11 px-3 py-2 border-b-2 font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 ${
             activeTab === 'questions'
-              ? 'border-stone-900 text-stone-900'
+              ? 'border-brand-teal text-brand-teal'
               : 'border-transparent text-stone-500 hover:text-stone-800'
           }`}
         >
-          Unlock Real Metrics ({audit.metricDiscoveryQuestions.length})
+          Questions ({audit.metricDiscoveryQuestions.length})
         </button>
       </div>
 
@@ -174,7 +153,7 @@ export const WeaknessAuditCard: React.FC<WeaknessAuditCardProps> = ({
                 <div className="text-xs space-y-1.5">
                   <div>
                     <span className="text-[11px] font-mono text-stone-500 block mb-1">
-                      Target Hard Skills Missing:
+                      Skills missing from this resume:
                     </span>
                     <div className="flex flex-wrap gap-1">
                       {item.keywordsMissing.map((kw, kIdx) => (
@@ -191,7 +170,7 @@ export const WeaknessAuditCard: React.FC<WeaknessAuditCardProps> = ({
                   {item.keywordsFound.length > 0 && (
                     <div className="pt-1">
                       <span className="text-[11px] font-mono text-stone-500 block mb-1">
-                        Keywords Successfully Matched:
+                        Matched skills:
                       </span>
                       <div className="flex flex-wrap gap-1">
                         {item.keywordsFound.map((kw, kIdx) => (
@@ -207,7 +186,7 @@ export const WeaknessAuditCard: React.FC<WeaknessAuditCardProps> = ({
                   )}
 
                   <p className="text-stone-600 text-[11px] pt-1">
-                    <strong className="text-stone-800 font-medium">Recommended Action:</strong> {item.fix}
+                    <strong className="text-stone-800 font-medium">Suggested action:</strong> {item.fix}
                   </p>
                 </div>
               </div>
@@ -222,7 +201,7 @@ export const WeaknessAuditCard: React.FC<WeaknessAuditCardProps> = ({
               <div key={idx} className="p-3 border border-stone-200 rounded-md bg-white space-y-2.5">
                 <div>
                   <span className="text-[10px] font-mono uppercase tracking-wider text-rose-700 block font-semibold">
-                    Original Weak / Unquantified Bullet
+                    Current bullet
                   </span>
                   <div className="text-xs text-stone-700 italic border-l-2 border-rose-300 pl-2.5 my-1">
                     "{item.originalBullet}"
@@ -234,7 +213,7 @@ export const WeaknessAuditCard: React.FC<WeaknessAuditCardProps> = ({
 
                 <div className="bg-emerald-50/70 border border-emerald-200 p-2.5 rounded">
                   <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-800 block font-semibold mb-1">
-                    Recruiter-Grade Truthful Rewrite (No AI Buzzwords)
+                    Possible rewrite
                   </span>
                   <div className="text-xs text-stone-900 font-medium">
                     {item.improvedDraft}
@@ -272,8 +251,7 @@ export const WeaknessAuditCard: React.FC<WeaknessAuditCardProps> = ({
         {activeTab === 'mismatches' && (
           <div className="space-y-3">
             <div className="p-2.5 bg-amber-50 border border-amber-200 rounded text-xs text-amber-900">
-              <strong>Zero-Hallucination Rule:</strong> We never add skills you do not have.
-              Instead, below are adjacent transferable skills you can highlight truthfully.
+              Only add skills you have. Related experience is listed separately so you can decide whether it applies.
             </div>
 
             {audit.missingHardSkills.map((item, idx) => (
@@ -293,7 +271,7 @@ export const WeaknessAuditCard: React.FC<WeaknessAuditCardProps> = ({
                 </p>
                 <div className="p-2 bg-stone-50 border border-stone-200 rounded text-xs text-stone-800">
                   <strong className="text-stone-900 font-mono text-[11px] block mb-0.5">
-                    Truthful Transferable Bridge:
+                    Related experience:
                   </strong>
                   {item.adjacentTransferableExperience}
                 </div>
