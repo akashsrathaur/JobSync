@@ -81,7 +81,7 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
       resume.skills.map((skill) => `${skill.category}: ${skill.skills.join(', ')}`).join('\n'),
       '\nEXPERIENCE & LEADERSHIP',
       ...resume.experience.map(
-        (exp) => `${exp.role} — ${exp.company} (${exp.startDate} - ${exp.endDate})\n` + exp.bullets.map((b) => `• ${b}`).join('\n')
+        (exp) => `${exp.role} — ${exp.company} (${[exp.startDate, exp.endDate || (exp.isCurrent ? 'Present' : '')].filter(Boolean).join(' – ')})\n` + exp.bullets.map((b) => `• ${b}`).join('\n')
       ),
       '\nPROJECTS',
       ...resume.projects.map(
@@ -265,7 +265,9 @@ export const TailoredEditor: React.FC<TailoredEditorProps> = ({
             <div key={exp.id || eIdx} className="space-y-1">
               <div className="flex flex-wrap justify-between gap-x-3 text-sm">
                 <span className="font-bold text-stone-900">{exp.role} — {exp.company}</span>
-                <span className="text-stone-500">{exp.startDate} – {exp.endDate}</span>
+                <span className="text-stone-500">
+                  {[exp.startDate, exp.endDate || (exp.isCurrent ? 'Present' : '')].filter(Boolean).join(' – ')}
+                </span>
               </div>
               {exp.location && <p className="text-xs text-stone-500">{exp.location}</p>}
               <ul className="list-disc space-y-0.5 pl-5 text-sm leading-snug text-stone-700">

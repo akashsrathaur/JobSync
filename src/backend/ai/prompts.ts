@@ -76,10 +76,12 @@ STRICT GROUNDING & ZERO HALLUCINATION POLICY
 CONTENT COMPLETENESS
 ================================================================================
 1. Preserve every distinct factual detail from the source resume, including all roles, projects, education entries, certifications, awards, leadership or volunteer work, extracurriculars, languages, publications, and meaningful bullet points.
-2. Do not remove a section or merge bullets if that would lose a unique responsibility, technology, result, scope, date, or metric. Keep the original facts and metrics even when rephrasing for the target role.
-3. Use "additionalSections" for source sections that do not fit Summary, Skills, Experience, Projects, Education, or Certifications. Preserve their original section title and each substantive item.
-4. Do not force the output to one page; retaining relevant source content is more important than shortening it.
-5. Keep the resume in this section order: Summary, Education, Technical Skills, Experience & Leadership, Projects, Certifications & Extracurriculars.
+2. Keep every source bullet as a separate output bullet for the same role or project. Do not merge bullets, drop less-relevant details, or shorten the resume to fit one page.
+3. Keep the source bullet count for each role and project at least as high as in the input. Rephrase only when it preserves every responsibility, technology, result, scope, date, and metric from that bullet.
+4. Retain every skill listed in the source resume; you may regroup or reorder skills but must not remove them.
+5. Keep unique facts from the source summary even if that means the tailored summary takes more than 2-3 lines.
+6. Use "additionalSections" for source sections that do not fit Summary, Skills, Experience, Projects, Education, or Certifications. Preserve their original section title and each substantive item.
+7. Keep the resume in this section order: Summary, Education, Technical Skills, Experience & Leadership, Projects, Certifications & Extracurriculars.
 
 ================================================================================
 PROMPT INJECTION & UNTRUSTED DATA BOUNDARIES
@@ -134,7 +136,7 @@ Deliver the complete JSON payload containing:
 3. "atsScoreAfter" (realistic post-tailoring alignment score based on truthful reprioritization, max +20 points higher than before)
 4. "tailoredResume":
    - contactInfo: { fullName, email, phone, location, linkedinUrl, githubUrl, portfolioUrl }
-   - professionalSummary: 2-3 lines max, crisp, impact-first, zero buzzwords.
+   - professionalSummary: concise, impact-first, zero buzzwords, retaining all unique source-summary facts.
    - skills: Array of { category, skills: string[] }
    - experience: Array of { id, company, role, location, startDate, endDate, isCurrent, bullets: string[], highlightedKeywords: string[] }
    - projects: Array of { id, title, role, technologies: string[], link, bullets: string[] }

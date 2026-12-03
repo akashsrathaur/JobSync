@@ -14,10 +14,17 @@ import { jsPDF } from 'jspdf';
 
 const FONT = 'Times New Roman';
 const PDF_MARGIN = 40;
-const PDF_BODY_SIZE = 9.5;
-const PDF_LINE_HEIGHT = 11;
+const PDF_BODY_SIZE = 11;
+const PDF_LINE_HEIGHT = 14;
 const WORD_MARGIN = 800;
 const WORD_CONTENT_WIDTH = 11906 - WORD_MARGIN * 2;
+
+function experienceDateRange(experience: TailoredResume['experience'][number]): string {
+  return [
+    experience.startDate,
+    experience.endDate || (experience.isCurrent ? 'Present' : ''),
+  ].filter(Boolean).join(' – ');
+}
 
 function displayUrl(value: string): string {
   return value.replace(/^https?:\/\//i, '').replace(/\/$/, '');
@@ -74,14 +81,14 @@ export async function generateAtsFriendlyPdf(
   const drawLinkLine = (parts: Array<{ label: string; url?: string }>) => {
     if (parts.length === 0) return;
     doc.setFont('times', 'normal');
-    doc.setFontSize(9);
+    doc.setFontSize(9.5);
     doc.setTextColor(25, 25, 25);
     const separator = '  |  ';
     const widths = parts.map((part) => doc.getTextWidth(part.label));
     const totalWidth = widths.reduce((sum, width) => sum + width, 0)
       + doc.getTextWidth(separator) * (parts.length - 1);
     if (totalWidth > contentWidth) {
-      drawCenteredLine(parts.map((part) => part.label).join(separator), 9);
+      drawCenteredLine(parts.map((part) => part.label).join(separator), 9.5);
       return;
     }
 
@@ -100,16 +107,16 @@ export async function generateAtsFriendlyPdf(
   };
 
   const drawSectionHeading = (title: string) => {
-    ensureSpace(22);
+    ensureSpace(26);
     doc.setFont('times', 'bold');
-    doc.setFontSize(10);
+    doc.setFontSize(12);
     doc.setTextColor(20, 20, 20);
     doc.text(title, PDF_MARGIN, currentY);
-    currentY += 3;
+    currentY += 4;
     doc.setDrawColor(85, 85, 85);
     doc.setLineWidth(0.55);
     doc.line(PDF_MARGIN, currentY, rightEdge, currentY);
-    currentY += 11;
+    currentY += 13;
   };
 
   const drawWrapped = (
@@ -139,11 +146,17 @@ export async function generateAtsFriendlyPdf(
     doc.setFontSize(fontSize);
     doc.setTextColor(25, 25, 25);
     const rightWidth = right ? doc.getTextWidth(right) : 0;
-    const canShareLine = right && rightWidth < contentWidth * 0.42;
+    const canShareLine = Boolean(
+      right
+      && rightWidth < contentWidth * 0.42
+      && doc.getTextWidth(left) <= contentWidth - rightWidth - 12
+    );
     const leftWidth = canShareLine ? contentWidth - rightWidth - 12 : contentWidth;
     const leftLines = left ? doc.splitTextToSize(left, leftWidth) : [];
     const rightLines = right && !canShareLine ? doc.splitTextToSize(right, contentWidth) : [];
-    const lineCount = Math.max(leftLines.length, rightLines.length, right ? 1 : 0);
+    const lineCount = canShareLine
+      ? Math.max(leftLines.length, 1)
+      : leftLines.length + rightLines.length;
     ensureSpace(lineCount * PDF_LINE_HEIGHT + (options.after ?? 0));
 
     if (leftLines.length > 0) doc.text(leftLines, PDF_MARGIN, currentY);
@@ -151,7 +164,21 @@ export async function generateAtsFriendlyPdf(
       doc.text(right, rightEdge, currentY, { align: 'right' });
       if (options.url) doc.link(rightEdge - rightWidth, currentY - 8, rightWidth, 11, { url: options.url });
     } else if (rightLines.length > 0) {
-      doc.text(rightLines, rightEdge, currentY, { align: 'right' });
+      const rightStartY = currentY + leftLines.length * PDF_LINE_HEIGHT;
+      doc.text(rightLines, rightEdge, rightStartY, { align: 'right' });
+      const targetUrl = options.url;
+      if (targetUrl) {
+        rightLines.forEach((line: string, index: number) => {
+          const lineWidth = doc.getTextWidth(line);
+          doc.link(
+            rightEdge - lineWidth,
+            rightStartY + index * PDF_LINE_HEIGHT - 8,
+            lineWidth,
+            11,
+            { url: targetUrl }
+          );
+        });
+      }
     }
     currentY += lineCount * PDF_LINE_HEIGHT + (options.after ?? 0);
   };
@@ -172,16 +199,16 @@ export async function generateAtsFriendlyPdf(
   };
 
   doc.setFont('times', 'bold');
-  doc.setFontSize(17);
+  doc.setFontSize(20);
   doc.setTextColor(20, 20, 20);
   doc.text(resume.contactInfo.fullName || 'Candidate Name', pageWidth / 2, currentY, { align: 'center' });
-  currentY += 17;
+  currentY += 20;
 
   drawCenteredLine([
     resume.contactInfo.location,
     resume.contactInfo.phone,
     resume.contactInfo.email,
-  ].filter(Boolean).join('  |  '), 9);
+  ].filter(Boolean).join('  |  '), 10);
 
   drawLinkLine([
     ...(resume.contactInfo.portfolioUrl ? [{
@@ -197,7 +224,7 @@ export async function generateAtsFriendlyPdf(
       url: webUrl(resume.contactInfo.linkedinUrl),
     }] : []),
   ]);
-  currentY += 8;
+  currentY += 9;
 
   if (resume.professionalSummary) {
     drawSectionHeading('Summary');
@@ -238,11 +265,11 @@ export async function generateAtsFriendlyPdf(
   if (resume.experience.length > 0) {
     drawSectionHeading('Experience & Leadership');
     for (const experience of resume.experience) {
-      const dates = [experience.startDate, experience.endDate].filter(Boolean).join(' – ');
+      const dates = experienceDateRange(experience);
       drawRow(`${experience.role} — ${experience.company}`, dates, { bold: true });
       if (experience.location) drawWrapped(experience.location, { fontStyle: 'italic' });
-      for (const bullet of experience.bullets) drawBullet(bullet);
-      currentY += 3;
+      for (const bullet of experience.bullets) drawBullet(bullet, 2);
+      currentY += 5;
     }
   }
 
@@ -261,7 +288,7 @@ export async function generateAtsFriendlyPdf(
         : '';
       drawRow(details, linkLabel, { bold: true, url: webUrl(project.link ?? '') });
       for (const bullet of project.bullets) drawBullet(bullet);
-      currentY += 2;
+      currentY += 4;
     }
   }
 
@@ -277,7 +304,7 @@ export async function generateAtsFriendlyPdf(
 
   if (options?.watermarked) {
     doc.setFont('times', 'italic');
-    doc.setFontSize(7.5);
+    doc.setFontSize(8);
     doc.setTextColor(145, 145, 145);
     doc.text(
       'Diagnosed & Tailored via JobSync',
@@ -297,7 +324,7 @@ function wordRun(
   return new TextRun({
     text,
     font: FONT,
-    size: options.size ?? 18,
+    size: options.size ?? 21,
     bold: options.bold,
     italics: options.italics,
   });
@@ -308,8 +335,8 @@ export async function generateAtsFriendlyDocx(resume: TailoredResume): Promise<B
 
   paragraphs.push(new Paragraph({
     alignment: AlignmentType.CENTER,
-    children: [wordRun(resume.contactInfo.fullName || 'Candidate Name', { bold: true, size: 34 })],
-    spacing: { after: 40 },
+    children: [wordRun(resume.contactInfo.fullName || 'Candidate Name', { bold: true, size: 36 })],
+    spacing: { after: 60 },
   }));
 
   const contactLine = [
@@ -358,11 +385,11 @@ export async function generateAtsFriendlyDocx(resume: TailoredResume): Promise<B
 
   const addSectionHeading = (title: string) => {
     paragraphs.push(new Paragraph({
-      children: [wordRun(title, { bold: true, size: 20 })],
+      children: [wordRun(title, { bold: true, size: 23 })],
       border: {
         bottom: { style: BorderStyle.SINGLE, size: 4, color: '555555', space: 1 },
       },
-      spacing: { before: 150, after: 70, line: 220, lineRule: 'exact' },
+      spacing: { before: 180, after: 90, line: 250, lineRule: 'exact' },
       keepNext: true,
     }));
   };
@@ -370,7 +397,7 @@ export async function generateAtsFriendlyDocx(resume: TailoredResume): Promise<B
   const addText = (text: string, options: { bold?: boolean; italics?: boolean; after?: number } = {}) => {
     paragraphs.push(new Paragraph({
       children: [wordRun(text, { bold: options.bold, italics: options.italics })],
-      spacing: { after: options.after ?? 40, line: 220, lineRule: 'exact' },
+      spacing: { after: options.after ?? 50, line: 250, lineRule: 'exact' },
       keepLines: true,
     }));
   };
@@ -392,7 +419,7 @@ export async function generateAtsFriendlyDocx(resume: TailoredResume): Promise<B
         ...(right ? [wordRun('\t'), rightRun] : []),
       ],
       tabStops: [{ type: TabStopType.RIGHT, position: WORD_CONTENT_WIDTH }],
-      spacing: { after: options.after ?? 40, line: 220, lineRule: 'exact' },
+      spacing: { after: options.after ?? 50, line: 250, lineRule: 'exact' },
       keepLines: true,
     }));
   };
@@ -401,7 +428,7 @@ export async function generateAtsFriendlyDocx(resume: TailoredResume): Promise<B
     paragraphs.push(new Paragraph({
       children: [wordRun(text)],
       bullet: { level: 0 },
-      spacing: { after: 20, line: 220, lineRule: 'exact' },
+      spacing: { after: 40, line: 250, lineRule: 'exact' },
       keepLines: true,
     }));
   };
@@ -429,7 +456,7 @@ export async function generateAtsFriendlyDocx(resume: TailoredResume): Promise<B
           wordRun(`${category.category}: `, { bold: true }),
           wordRun(category.skills.join(', ')),
         ],
-        spacing: { after: 30 },
+        spacing: { after: 40, line: 250, lineRule: 'exact' },
         keepLines: true,
       }));
     }
@@ -438,7 +465,7 @@ export async function generateAtsFriendlyDocx(resume: TailoredResume): Promise<B
   if (resume.experience.length > 0) {
     addSectionHeading('Experience & Leadership');
     for (const experience of resume.experience) {
-      const dates = [experience.startDate, experience.endDate].filter(Boolean).join(' – ');
+      const dates = experienceDateRange(experience);
       addRightAlignedRow(`${experience.role} — ${experience.company}`, dates, { bold: true, after: 15 });
       if (experience.location) addText(experience.location, { italics: true, after: 20 });
       for (const bullet of experience.bullets) addBullet(bullet);
